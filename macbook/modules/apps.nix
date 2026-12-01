@@ -169,6 +169,7 @@
       # "sqlcl"
       # VS Code is managed by home-manager (see home/core.nix)
       "claude" # Claude Desktop app
+      "copilot-cli"
       "android-studio" # Android IDE
 
       "protonvpn"

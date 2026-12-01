@@ -91,6 +91,17 @@
         ServerAliveCountMax = 30;
       };
 
+      "de" = {
+        User = "root";
+        IdentityFile = "~/.ssh/id_ed25519_sk";
+        IdentitiesOnly = true;
+        ServerAliveInterval = 4;
+        ServerAliveCountMax = 30;
+        ControlMaster = "auto";
+        ControlPersist = "10m";
+        SetEnv = {TERM = "xterm-256color";};
+      };
+
       # wa: 走 GPG 的 YubiKey 认证子钥 (gpg-agent 提供, 见 gpg.nix), 不用 FIDO2。
       # IdentityFile 指向 *公钥* —— 私钥在卡里, ssh 拿这个公钥去 agent 里挑钥匙;
       # IdentitiesOnly 避免 agent 先递其他钥匙撞 MaxAuthTries。
