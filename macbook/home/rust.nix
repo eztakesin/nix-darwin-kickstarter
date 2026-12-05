@@ -26,15 +26,18 @@
         extensions = ["rust-src" "llvm-tools" "rust-analyzer"];
         # wasm32: EVM/blockchain tooling and wasm experiments.
         #
-        # x86_64-linux-musl: cross-compile the trading workspace's `feed`
-        # collector for the Ubuntu VPS that records market data 24/7.
-        # musl rather than gnu so the artifact is fully static — that box
-        # is 1GB RAM / 20GB disk and should carry neither a Rust toolchain
-        # (~1.5GB) nor a glibc version to keep in sync. The target's std
-        # has to be present *here*; cargo-zigbuild below only supplies the
-        # linker, so without this line the build dies on "can't find crate
-        # for `std`" — which reads like a zig problem and isn't one.
-        targets = ["wasm32-unknown-unknown" "x86_64-unknown-linux-musl"];
+        # x86_64-linux-musl / aarch64-linux-musl: cross-compile static Rust
+        # collectors (`feed` / `feed-hub`) for both x86_64 (VPS / Azure B2ats_v2)
+        # and ARM64 (Azure B2pts_v2 / OCI Ampere) Linux hosts. musl avoids glibc
+        # coupling and keeps target VMs free of a ~1.5GB Rust toolchain.
+        # Each target's std must be present *here*; cargo-zigbuild below only
+        # supplies the linker, so omitting a target fails with "can't find crate
+        # for `std`".
+        targets = [
+          "wasm32-unknown-unknown"
+          "x86_64-unknown-linux-musl"
+          "aarch64-unknown-linux-musl"
+        ];
       }
   );
 in {

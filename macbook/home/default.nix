@@ -19,6 +19,7 @@
       ./bash.nix
       ./bat.nix
       ./btop.nix
+      ./devops.nix
       ./eza.nix
       ./fd.nix
       ./firefox.nix

@@ -133,10 +133,9 @@
     opencode-desktop
     # Parser generator tool and an incremental parsing library
     tree-sitter
-    # Azure CLI — off for now (2026-10-20). On current nixpkgs it fails
-    # evaluation (fabric is marked broken by invoke 3, NixOS/nixpkgs#575989);
-    # re-enabling it needs the invoke pin described in flake.nix until then.
-    # azure-cli
+    # Azure CLI (re-enabled once upstream nixpkgs resolved the invoke 3 / fabric
+    # evaluation break; paired with OpenTofu/Wrangler in home/devops.nix).
+    azure-cli
 
     # Use your ProtonMail account with your local e-mail client
     protonmail-bridge
