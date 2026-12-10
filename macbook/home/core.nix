@@ -305,6 +305,8 @@ in {
         wix.vscode-import-cost # Shows size of imported packages inline
         christian-kohler.path-intellisense # Auto-completes file paths in import statements
         alexdima.copy-relative-path # Adds command to copy relative file path
+        ms-vscode.makefile-tools # Makefile support with IntelliSense and debugging
+        vscjava.vscode-gradle # Gradle support for Java projects
       ]
       ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
         # bbenoist.nix                             # Basic syntax highlighting for Nix
@@ -580,6 +582,18 @@ in {
           publisher = "zainchen";
           version = "2.0.2";
           sha256 = "sha256-nC3Q8KuCtn/jg1j/NaAxWGvnKe/ykrPm2PUjfsJz8aI=";
+        }
+        {
+          name = "swift-vscode";
+          publisher = "swiftlang";
+          version = "2.18.1";
+          sha256 = "sha256-SayqcLZvKREZ8K8vj3HnxkrrDLCfcbJIfV01idvN8F0=";
+        }
+        {
+          name = "vscode-stripe";
+          publisher = "stripe";
+          version = "4.2.1";
+          sha256 = "sha256-2Bxc6DqyBSKjw5Yy3/U3yOQ2IiXMrEQfJk/zxbVF2ng=";
         }
       ];
   };

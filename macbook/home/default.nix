@@ -84,6 +84,13 @@
       "Pictures/wallpaper.png" = {
         source = ../dotfiles/wallpapers/wallpaper.png;
       };
+
+      "Library/Application Support/Code/User/mcp.json".text = builtins.toJSON {
+        servers.stripe = {
+          type = "http";
+          url = "https://mcp.stripe.com";
+        };
+      };
     };
 
     # Add to home managers dag to make sure the activation fails if emacs can't
