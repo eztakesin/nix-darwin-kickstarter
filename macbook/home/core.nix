@@ -131,11 +131,14 @@
     opencode
     # AI coding agent desktop client
     opencode-desktop
+    cursor-cli
+    code-cursor
     # Parser generator tool and an incremental parsing library
     tree-sitter
     # Azure CLI (re-enabled once upstream nixpkgs resolved the invoke 3 / fabric
     # evaluation break; paired with OpenTofu/Wrangler in home/devops.nix).
     azure-cli
+    google-cloud-sdk
 
     # Use your ProtonMail account with your local e-mail client
     protonmail-bridge
