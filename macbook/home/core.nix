@@ -161,7 +161,7 @@
     # Render markdown on the CLI, with pizzazz
     glow
     # Portable command-line driven graphing utility for many platforms
-    gnuplot
+    # gnuplot
     # GNU sed, a batch stream editor
     gnused
     # Software suite to create, edit, compose, or convert bitmap images
@@ -172,7 +172,7 @@
     librsvg
     # qalc — unit/currency-aware calculator CLI+REPL (live exchange
     # rates). Usage: manuals/qalc-numbat.md
-    libqalculate
+    # libqalculate
     # Rainbow version of cat
     lolcat
     # Text-mode web browser
@@ -266,7 +266,7 @@ in {
       # Qalculate GUI — same engine as qalc; ships a real .app on darwin
       # (upstream publishes no macOS binaries; brew only has formulae,
       # which are dead on the macOS 27 beta)
-      qalculate-qt
+      # qalculate-qt
       # Unofficial enhanced version of qBittorrent, a BitTorrent client
       qbittorrent-enhanced
       # TODO: Full-featured e-mail client
