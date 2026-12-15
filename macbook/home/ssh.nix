@@ -23,26 +23,34 @@
       "*" = {
         ForwardAgent = false;
         AddKeysToAgent = "no";
+        IdentitiesOnly = true;
         Compression = false;
         ServerAliveInterval = 0;
         ServerAliveCountMax = 3;
-        HashKnownHosts = false;
+        # Aligned with nixos-config/home/modules/ssh.nix: prevents same-user
+        # malware from harvesting server IPs/hostnames out of ~/.ssh/known_hosts.
+        HashKnownHosts = true;
         UserKnownHostsFile = "~/.ssh/known_hosts";
         ControlMaster = "no";
-        ControlPath = "~/.ssh/master-%r@%n:%p";
+        # Hashed control socket filename (%C) avoids leaking hostnames in ~/.ssh/.
+        ControlPath = "~/.ssh/cm-%C";
         ControlPersist = "no";
       };
 
       "tokyo" = {
         User = "root";
         IdentityFile = "~/.ssh/id_ed25519_sk";
+        IdentitiesOnly = true;
         ServerAliveInterval = 4;
         ServerAliveCountMax = 30;
-        # 部署便利: id_ed25519_sk 是 FIDO2 钥匙, 每条新连接都要 YubiKey 触碰。
-        # 复用主通道后, 一次触碰 10 分钟内的 rsync/ssh 全部免碰 ——
-        # 部署脚本连打十几条命令靠的就是这个。
+        # Deliberate UX-vs-security trade-off: id_ed25519_sk is a FIDO2 hardware key
+        # requiring physical touch per new connection. Tightening ControlPersist from
+        # 10m to 60s covers multi-command deploy scripts on one touch, but during that
+        # 60s window ANY process running as the same user can reuse the control socket
+        # without another YubiKey touch. Run `ssh-drop` (or `ssh -O exit tokyo`)
+        # immediately after deploy to close the socket early.
         ControlMaster = "auto";
-        ControlPersist = "10m";
+        ControlPersist = "60s";
       };
 
       # 只读、免触碰的钥匙, 给无人值守的定时同步用。远端 authorized_keys
@@ -87,6 +95,7 @@
       "us" = {
         User = "root";
         IdentityFile = "~/.ssh/id_ed25519_sk";
+        IdentitiesOnly = true;
         ServerAliveInterval = 4;
         ServerAliveCountMax = 30;
       };
@@ -97,8 +106,10 @@
         IdentitiesOnly = true;
         ServerAliveInterval = 4;
         ServerAliveCountMax = 30;
-        ControlMaster = "auto";
-        ControlPersist = "10m";
+        # Infrequently used host: disable connection multiplexing so every
+        # session requires an explicit YubiKey FIDO2 physical touch.
+        ControlMaster = "no";
+        ControlPersist = "no";
         SetEnv = {TERM = "xterm-256color";};
       };
 
@@ -122,6 +133,7 @@
       "github.com" = {
         User = "git";
         IdentityFile = "~/.ssh/id_ed25519_sk";
+        IdentitiesOnly = true;
         ServerAliveInterval = 4;
         ServerAliveCountMax = 30;
       };

@@ -15,11 +15,23 @@ in {
   # home-manager: this repo is public and the stub leaks the card serial.
   home.sessionVariables.SOPS_AGE_KEY_FILE = "${ageKeyDir}/keys.txt";
 
-  # Only guarantee the directory exists, so the one-time manual append
-  # (`cat age-yubikey-identity-*.txt >> $SOPS_AGE_KEY_FILE`) never
-  # trips over a missing path on a fresh machine.
+  # Only guarantee the directory exists (owner-only 0700), so the one-time
+  # manual append (`age-plugin-yubikey --identity >> $SOPS_AGE_KEY_FILE`)
+  # never trips over a missing path on a fresh machine.
+  #
+  # MANDATORY YubiKey PIV policy when generating or replacing `*macbook-yk`:
+  #   age-plugin-yubikey --generate --slot <N> --pin-policy once --touch-policy always
+  # Never use `--touch-policy never`: ciphertexts in ~/secrets/ and Apple Keychain
+  # (`*-sops`) are readable by same-user processes, so physical touch on every
+  # decrypt is the boundary that keeps mnemonics/secrets safe while the key is plugged in.
+  #
+  # KEY ROTATION NOTE: `sops updatekeys` only re-wraps the existing data key for
+  # new recipients; it does NOT generate a new data key. After removing or replacing
+  # a compromised recipient, always run `sops rotate -i <file>` AND rotate the
+  # underlying secret values themselves if old ciphertexts could have been copied.
   home.activation.sopsAgeKeyDir = lib.hm.dag.entryAfter ["writeBoundary"] ''
     mkdir -p "${ageKeyDir}"
+    chmod 700 "${ageKeyDir}"
   '';
 
   # ~/secrets/.sops.yaml — encryption rules for personal sops files.

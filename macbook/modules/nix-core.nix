@@ -35,8 +35,17 @@
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       ];
       builders-use-substitutes = true;
-      # Lets this account use the Linux builder VM below (and any remote builder).
-      trusted-users = ["root" "@admin"];
+      # Keep signature verification on. Any account in `trusted-users` is
+      # root-equivalent via nix-daemon (unsigned store uploads / post-build-hook),
+      # so restrict it to root (matching nixos-config/modules/nixos/nix-settings.nix).
+      # Trade-off: non-root users can no longer add extra binary caches via a flake's
+      # `nixConfig` (and may see a one-time confirmation prompt); caches already listed
+      # in system `substituters` above (cache.nixos.org, nix-community.cachix.org)
+      # remain usable by regular users. `sudo darwin-rebuild switch` runs as root;
+      # when actively using `linux-builder`, run builds under `sudo` or temporarily
+      # re-add the user while enabled.
+      require-sigs = true;
+      trusted-users = lib.mkForce ["root"];
 
       # Disable auto-optimise-store because of this issue:
       #   https://github.com/NixOS/nix/issues/7273

@@ -23,5 +23,6 @@
   };
   system.primaryUser = username;
 
-  nix.settings.trusted-users = [username];
+  # Deliberately do NOT add `username` to `nix.settings.trusted-users`:
+  # trusted-users is root-equivalent via nix-daemon (see modules/nix-core.nix).
 }
