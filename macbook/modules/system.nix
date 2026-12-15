@@ -54,7 +54,19 @@ let
         return
       fi
       local diff_out
-      diff_out="$("$RSYNC" --dry-run --itemize-changes --checksum --copy-unsafe-links --archive --delete --no-perms --no-owner --no-group --no-times "$store_orig/" "$deployed/" 2>&1)"
+      # nix-darwin's activate script runs `ensureAppManagement()` which touches a
+      # 0-byte root-owned `.DS_Store` at each bundle root to probe macOS TCC.
+      # Exclude ONLY the bundle-root `/.DS_Store` from rsync parity and assert
+      # below that any present root `.DS_Store` is a 0-byte root-owned regular file.
+      if [ -e "$deployed/.DS_Store" ] || [ -L "$deployed/.DS_Store" ]; then
+        local ds_uid
+        ds_uid="$(/usr/bin/stat -f '%u' "$deployed/.DS_Store" 2>/dev/null || echo 99999)"
+        if [ -L "$deployed/.DS_Store" ] || [ ! -f "$deployed/.DS_Store" ] || [ -s "$deployed/.DS_Store" ] || [ "$ds_uid" -ne 0 ]; then
+          echo "[FAIL] unexpected non-empty or non-root .DS_Store in $deployed" >&2
+          failures=$((failures + 1))
+        fi
+      fi
+      diff_out="$("$RSYNC" --dry-run --itemize-changes --checksum --copy-unsafe-links --archive --delete --no-perms --no-owner --no-group --no-times --exclude='/.DS_Store' "$store_orig/" "$deployed/" 2>&1)"
       local rc=$?
       if [ "$rc" -ne 0 ] || [ -n "$diff_out" ]; then
         echo "[FAIL] store checksum parity mismatch for $deployed vs $store_orig" >&2
