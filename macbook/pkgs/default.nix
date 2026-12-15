@@ -14,7 +14,7 @@
       name = lib.removeSuffix ".nix" file;
       value = pkgs.newScope (self
         // {
-          inherit inputs;
+          inherit inputs sources;
           source = sources.${name} or null;
         })
       ./${file} {};

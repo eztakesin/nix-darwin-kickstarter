@@ -16,6 +16,7 @@
       ./ssh.nix
 
       ./aria2.nix
+      ./agent-skills.nix
       ./bash.nix
       ./bat.nix
       ./btop.nix

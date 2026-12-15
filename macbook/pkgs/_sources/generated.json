@@ -1,0 +1,170 @@
+{
+    "skill-app-store-review": {
+        "cargoLock": null,
+        "date": "2026-10-16",
+        "extract": null,
+        "name": "skill-app-store-review",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "safaiyeh",
+            "repo": "app-store-review-skill",
+            "rev": "7197cff003728b660542b37d6b6d0167fe2ec1ed",
+            "sha256": "sha256-SlvmMhME544cukb3DAHNaCh125BNTcL7dL5F1NnP39M=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "7197cff003728b660542b37d6b6d0167fe2ec1ed"
+    },
+    "skill-compose": {
+        "cargoLock": null,
+        "date": "2026-11-07",
+        "extract": null,
+        "name": "skill-compose",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "aldefy",
+            "repo": "compose-skill",
+            "rev": "6e838c050468b8e4c1988f121033775326d38f20",
+            "sha256": "sha256-BOpmbSRGPeL/JIEUBRs/cmyxjkVcLgozD4XbbBCux2w=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "6e838c050468b8e4c1988f121033775326d38f20"
+    },
+    "skill-core-data": {
+        "cargoLock": null,
+        "date": "2026-03-02",
+        "extract": null,
+        "name": "skill-core-data",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "AvdLee",
+            "repo": "Core-Data-Agent-Skill",
+            "rev": "855ca7d0df50e82b00c12881dd9cd23c19ef5f49",
+            "sha256": "sha256-ebONADcU7cLLahX1S2+nfe7fqZL2JTq/IJNRulnpCtM=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "855ca7d0df50e82b00c12881dd9cd23c19ef5f49"
+    },
+    "skill-mobile-security": {
+        "cargoLock": null,
+        "date": "2026-10-09",
+        "extract": null,
+        "name": "skill-mobile-security",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "harshdhamaniya",
+            "repo": "mobile-security-skill",
+            "rev": "9edac3bd0a8a337cfc8b77fc42e046b7961b1390",
+            "sha256": "sha256-JeZGpJ1JntvLt63evTVSUCHHug3EtxpUfw0UtQnLLhM=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "9edac3bd0a8a337cfc8b77fc42e046b7961b1390"
+    },
+    "skill-swift-concurrency": {
+        "cargoLock": null,
+        "date": "2026-12-14",
+        "extract": null,
+        "name": "skill-swift-concurrency",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "AvdLee",
+            "repo": "Swift-Concurrency-Agent-Skill",
+            "rev": "73194a07a3f1ae43bcd0a2c985a9c49c0a8d371f",
+            "sha256": "sha256-wekCq3jnuoRfYIc3XyqNRkQREmjVKyVE2oxsh3F3/bQ=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "73194a07a3f1ae43bcd0a2c985a9c49c0a8d371f"
+    },
+    "skill-swift-testing": {
+        "cargoLock": null,
+        "date": "2026-04-22",
+        "extract": null,
+        "name": "skill-swift-testing",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "AvdLee",
+            "repo": "Swift-Testing-Agent-Skill",
+            "rev": "798e9b1a2bcac164d4f0c781908199e754f0bab6",
+            "sha256": "sha256-qqR82PWoE1KSCXZsdOOobIdlO7QC5z6GnfDQQRVSpTg=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "798e9b1a2bcac164d4f0c781908199e754f0bab6"
+    },
+    "skill-swiftui": {
+        "cargoLock": null,
+        "date": "2026-12-14",
+        "extract": null,
+        "name": "skill-swiftui",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "AvdLee",
+            "repo": "SwiftUI-Agent-Skill",
+            "rev": "5d05fea14f6a570b347ff20326a874ed8e4e5c0b",
+            "sha256": "sha256-qeOVRxq0y5/bEUBtl4JoTBu6ARItmb+mZkN2aVvzrn0=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "5d05fea14f6a570b347ff20326a874ed8e4e5c0b"
+    },
+    "skill-xcode-build-opt": {
+        "cargoLock": null,
+        "date": "2026-04-15",
+        "extract": null,
+        "name": "skill-xcode-build-opt",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "AvdLee",
+            "repo": "Xcode-Build-Optimization-Agent-Skill",
+            "rev": "6bd7b596cd688b1127ded00e812b1b6937ec35d6",
+            "sha256": "sha256-W40CEEvTq7zRoI+uzaShriGfRT9gYelL2FmDKKpNrec=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "6bd7b596cd688b1127ded00e812b1b6937ec35d6"
+    }
+}

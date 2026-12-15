@@ -255,6 +255,10 @@
 
     formatter.${system} = nixpkgs.legacyPackages.${system}.alejandra;
 
+    devShells.${system}.default = pkgs.mkShellNoCC {
+      packages = [pkgs.nvfetcher];
+    };
+
     # TEMPORARY debug handle — remove after libffi investigation
     debugPkgs = pkgs;
     # Debug handle for custom packages: `nix build .#debugMy.pkgs.<name>`

@@ -1,0 +1,35 @@
+# Pinned upstream AI agent skill repositories (oxalica nvfetcher pattern).
+# Never auto-updates on rebuild; update manually via `just update-skills`
+# and inspect `git diff pkgs/_sources/generated.json` before switching.
+
+[skill-swift-testing]
+src.git = "https://github.com/AvdLee/Swift-Testing-Agent-Skill"
+fetch.github = "AvdLee/Swift-Testing-Agent-Skill"
+
+[skill-core-data]
+src.git = "https://github.com/AvdLee/Core-Data-Agent-Skill"
+fetch.github = "AvdLee/Core-Data-Agent-Skill"
+
+[skill-swift-concurrency]
+src.git = "https://github.com/AvdLee/Swift-Concurrency-Agent-Skill"
+fetch.github = "AvdLee/Swift-Concurrency-Agent-Skill"
+
+[skill-swiftui]
+src.git = "https://github.com/AvdLee/SwiftUI-Agent-Skill"
+fetch.github = "AvdLee/SwiftUI-Agent-Skill"
+
+[skill-xcode-build-opt]
+src.git = "https://github.com/AvdLee/Xcode-Build-Optimization-Agent-Skill"
+fetch.github = "AvdLee/Xcode-Build-Optimization-Agent-Skill"
+
+[skill-mobile-security]
+src.git = "https://github.com/harshdhamaniya/mobile-security-skill"
+fetch.github = "harshdhamaniya/mobile-security-skill"
+
+[skill-compose]
+src.git = "https://github.com/aldefy/compose-skill"
+fetch.github = "aldefy/compose-skill"
+
+[skill-app-store-review]
+src.git = "https://github.com/safaiyeh/app-store-review-skill"
+fetch.github = "safaiyeh/app-store-review-skill"

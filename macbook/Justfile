@@ -24,6 +24,12 @@ up:
 upp input:
   nix flake update {{input}}
 
+# Manually refresh nvfetcher-pinned AI agent skills (review git diff before switching)
+[group('nix')]
+update-skills:
+  nix develop -c nvfetcher -c pkgs/nvfetcher.toml -o pkgs/_sources
+  git diff -- pkgs/_sources/generated.json
+
 # List all generations of the system profile
 [group('nix')]
 history:
