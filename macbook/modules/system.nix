@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   my,
   ...
@@ -13,9 +15,415 @@
 #    https://github.com/yannbertrand/macos-defaults
 #
 ###################################################################################
-{
+let
+  verifyIdeIntegrity = pkgs.writeShellScriptBin "verify-ide-integrity" ''
+    set -u
+    FIND=${pkgs.findutils}/bin/find
+    GREP=${pkgs.gnugrep}/bin/grep
+    JQ=${pkgs.jq}/bin/jq
+    RSYNC=${pkgs.rsync}/bin/rsync
+    failures=0
+
+    nix_apps_dir="''${VERIFY_NIX_APPS_DIR:-/Applications/Nix Apps}"
+    sys_apps_dir="''${VERIFY_SYSTEM_APPS_DIR:-/run/current-system/Applications}"
+
+    verify_notarized_app() {
+      local app="$1"
+      local team="$2"
+      local req="=anchor apple generic and certificate leaf[subject.OU] = \"$team\""
+      if ! /usr/bin/codesign --verify --deep --strict -R "$req" "$app" >/dev/null 2>&1; then
+        echo "[FAIL] codesign Team ID ($team) verification failed: $app" >&2
+        failures=$((failures + 1))
+      else
+        echo "[OK]   codesign + Team ID ($team) valid: $app"
+      fi
+      if ! /usr/sbin/spctl --assess --type execute "$app" >/dev/null 2>&1; then
+        echo "[FAIL] spctl Gatekeeper assessment failed: $app" >&2
+        failures=$((failures + 1))
+      else
+        echo "[OK]   spctl accepted: $app"
+      fi
+    }
+
+    verify_store_parity() {
+      local name="$1"
+      local deployed="$nix_apps_dir/$name"
+      local store_orig="$sys_apps_dir/$name"
+      if [ ! -e "$store_orig" ]; then
+        echo "[WARN] store original not found for parity check: $store_orig" >&2
+        return
+      fi
+      local diff_out
+      diff_out="$("$RSYNC" --dry-run --itemize-changes --checksum --copy-unsafe-links --archive --delete --no-perms --no-owner --no-group --no-times "$store_orig/" "$deployed/" 2>&1)"
+      local rc=$?
+      if [ "$rc" -ne 0 ] || [ -n "$diff_out" ]; then
+        echo "[FAIL] store checksum parity mismatch for $deployed vs $store_orig" >&2
+        printf '%s\n' "$diff_out" | head -20 >&2
+        failures=$((failures + 1))
+      else
+        echo "[OK]   store byte-for-byte parity verified: $name"
+      fi
+    }
+
+    echo "=== [1] Root-owned read-only Nix GUI bundles ($nix_apps_dir) ==="
+    if [ -d "$nix_apps_dir" ]; then
+      dir_uid="$(/usr/bin/stat -f '%u' "$nix_apps_dir")"
+      if [ "$dir_uid" -ne 0 ]; then
+        echo "[FAIL] $nix_apps_dir is owned by uid $dir_uid (expected root uid 0; possible folder swap!)" >&2
+        failures=$((failures + 1))
+      else
+        echo "[OK]   $nix_apps_dir directory owned by root (uid 0)"
+      fi
+    else
+      echo "[FAIL] $nix_apps_dir directory missing" >&2
+      failures=$((failures + 1))
+    fi
+
+    checked_nix_apps=0
+    if [ -d "$sys_apps_dir" ]; then
+      for orig in "$sys_apps_dir"/*.app; do
+        [ -e "$orig" ] || continue
+        name="$(basename "$orig")"
+        app="$nix_apps_dir/$name"
+        checked_nix_apps=$((checked_nix_apps + 1))
+        if [ ! -e "$app" ]; then
+          echo "[MISS] $app (run darwin-rebuild switch to deploy)" >&2
+          failures=$((failures + 1))
+          continue
+        fi
+        owner_uid="$(/usr/bin/stat -f '%u' "$app")"
+        if [ "$owner_uid" -ne 0 ]; then
+          echo "[FAIL] $app is owned by uid $owner_uid (expected root uid 0)" >&2
+          failures=$((failures + 1))
+        elif [ -w "$app" ] && [ "$(/usr/bin/id -u)" -ne 0 ]; then
+          echo "[FAIL] $app is writable by current user" >&2
+          failures=$((failures + 1))
+        else
+          echo "[OK]   $app (owner uid $owner_uid, non-writable)"
+        fi
+        # Byte-for-byte checksum comparison against immutable /nix/store original.
+        # Handles nixpkgs ad-hoc repacks (e.g. Proton Mail.app, OpenCode.app)
+        # without codesign/spctl false failures while also catching any tampering.
+        verify_store_parity "$name"
+        # Extra notarized Apple Team ID + Gatekeeper check for signed IDE bundles.
+        case "$name" in
+          "Visual Studio Code.app") verify_notarized_app "$app" "UBF8T346G9" ;;
+          "Cursor.app") verify_notarized_app "$app" "VDXQ22DGB9" ;;
+        esac
+      done
+    fi
+    if [ "$checked_nix_apps" -eq 0 ]; then
+      echo "[INFO] No .app bundles in $sys_apps_dir yet (pre-switch generation)"
+    elif [ -d "$nix_apps_dir" ]; then
+      for deployed in "$nix_apps_dir"/*.app; do
+        [ -e "$deployed" ] || continue
+        name="$(basename "$deployed")"
+        if [ ! -e "$sys_apps_dir/$name" ]; then
+          echo "[FAIL] unexpected non-store app in $nix_apps_dir: $deployed" >&2
+          failures=$((failures + 1))
+        fi
+      done
+    fi
+
+    hm_apps="$HOME/Applications/Home Manager Apps"
+    if [ -d "$hm_apps" ]; then
+      stale_hm="$("$FIND" "$hm_apps" -maxdepth 1 -name '*.app' -print 2>/dev/null || true)"
+      if [ -n "$stale_hm" ]; then
+        echo "[WARN] Stale user-writable .app bundles remain in $hm_apps (remove after switch):" >&2
+        printf '%s\n' "$stale_hm" | sed 's/^/       /' >&2
+      else
+        echo "[OK]   $hm_apps has zero user-writable .app bundles"
+      fi
+    fi
+
+    echo "=== [2] User-managed / Homebrew GUI Electron bundles (/Applications) ==="
+    for entry in \
+      "/Applications/Antigravity.app|EQHXZ8M8AV" \
+      "/Applications/Claude.app|Q6L2SF6YDW" \
+      "/Applications/Discord Canary.app|53Q6R32WPB"; do
+      app="''${entry%%|*}"
+      team="''${entry##*|}"
+      [ -e "$app" ] || continue
+      verify_notarized_app "$app" "$team"
+    done
+
+    echo "=== [3] Scan @vscode/deviceid for CCCS TA25-0064 / Blockvora IoCs ==="
+    sig='\bss_inz\b|\bss_eval\b|\bss_upf\b|\bss_upd\b|recursiveHttpUpload|verify-human/5-74|process\.env\.jsbot|BCGZ1\||AppleAccountSync|eslint-runner\.js|vs_cache|02e4f3e7-9442-4f9c-a6f4-4fa136605d1c|138\.226\.247\.154'
+    for root in \
+      "$nix_apps_dir/Visual Studio Code.app" \
+      "$nix_apps_dir/Cursor.app" \
+      "/Applications/Antigravity.app"; do
+      [ -d "$root" ] || continue
+      while IFS= read -r f; do
+        if "$GREP" -qE "$sig" "$f" 2>/dev/null; then
+          echo "[ALERT] Suspicious signature in $f" >&2
+          failures=$((failures + 1))
+        fi
+      done < <("$FIND" "$root" -path '*deviceid*' -name '*.js' -type f 2>/dev/null)
+    done
+
+    echo "=== [4] Audit writable auto-exec AI / MCP / hooks / plugins / skills / _npx (no secrets printed) ==="
+    for cfg in \
+      "$HOME/.cursor/mcp.json" \
+      "$HOME/.cursor/argv.json" \
+      "$HOME/.vscode/argv.json" \
+      "$HOME/.gemini/settings.json" \
+      "$HOME/.gemini/antigravity/mcp_config.json" \
+      "$HOME/.claude/settings.json" \
+      "$HOME/.claude/settings.local.json" \
+      "$HOME/.claude.json"; do
+      [ -f "$cfg" ] || continue
+      if "$GREP" -qE "$sig" "$cfg" 2>/dev/null; then
+        echo "[ALERT] Suspicious signature in $cfg" >&2
+        failures=$((failures + 1))
+      else
+        echo "[OK]   clean IoC check: $cfg"
+      fi
+      # Print MCP command + args, per-project ~/.claude.json mcpServers, and hook commands (never env/secrets).
+      "$JQ" -r '
+        def fmt_srv:
+          (.command // .url // "unknown")
+          + (if (.args | type) == "array" and (.args | length) > 0 then " " + (.args | map(tostring) | join(" ")) else "" end);
+        (if (.mcpServers | type) == "object" then
+          .mcpServers | to_entries[] | "       mcpServer: \(.key) -> \(.value | fmt_srv)"
+        else empty end),
+        (if (.projects | type) == "object" then
+          .projects | to_entries[] | .key as $proj |
+          (.value.mcpServers // {}) | if type == "object" then
+            to_entries[] | "       projectMcp[\($proj)]: \(.key) -> \(.value | fmt_srv)"
+          else empty end
+        else empty end),
+        (if (.hooks | type) == "object" then
+          .hooks | to_entries[] | .key as $ev |
+          (.value | if type == "array" then .[] else . end) |
+          if (type == "object" and (.hooks | type) == "array") then
+            .matcher as $m | .hooks[] | "       hook[\($ev)\(if $m then ":" + ($m|tostring) else "" end)]: \(.type // "cmd") -> \(.command // "n/a")"
+          elif type == "object" then
+            "       hook[\($ev)]: \(.type // "cmd") -> \(.command // "n/a")"
+          else
+            "       hook[\($ev)]: \(tostring)"
+          end
+        else empty end)
+      ' "$cfg" 2>/dev/null || true
+    done
+
+    for autodir in \
+      "$HOME/.vscode/extensions" \
+      "$HOME/.cursor/extensions" \
+      "$HOME/.antigravity-ide/extensions" \
+      "$HOME/.claude/plugins" \
+      "$HOME/.claude/skills" \
+      "$HOME/.config/opencode" \
+      "$HOME/.copilot/installed-plugins" \
+      "$HOME/.gemini/config/plugins" \
+      "$HOME/.gemini/antigravity" \
+      "$HOME/.npm/_npx"; do
+      [ -e "$autodir" ] || continue
+      if [ "$autodir" = "$HOME/.npm/_npx" ] && [ -d "$autodir" ]; then
+        echo "[INFO] Active ~/.npm/_npx cached packages:"
+        for d in "$autodir"/*; do
+          [ -d "$d" ] || continue
+          pkgs_list="$("$JQ" -r '(.dependencies // {}) | to_entries | map("\(.key)@\(.value)") | join(", ")' "$d/package.json" 2>/dev/null || echo "unknown")"
+          echo "       $(basename "$d"): $pkgs_list"
+        done
+      fi
+      # Exclude noisy Antigravity brain/conversation artifacts from IoC/mtime sweeps.
+      if [ "$autodir" = "$HOME/.gemini/antigravity" ]; then
+        hits="$("$FIND" "$autodir" -maxdepth 3 \( -name brain -o -name conversations -o -name implicit -o -name code_tracker -o -name annotations -o -name browser_recordings \) -prune -o -type f -size -2M -exec "$GREP" -IlE "$sig" {} + 2>/dev/null | head -10 || true)"
+        recent="$("$FIND" "$autodir" -maxdepth 3 \( -name brain -o -name conversations -o -name implicit -o -name code_tracker -o -name annotations -o -name browser_recordings \) -prune -o -type f -mtime -7 ! -name '*.pb' ! -name '*.log' ! -name '*.sqlite*' ! -name '*.db*' -print 2>/dev/null | head -15 || true)"
+      else
+        hits="$("$GREP" -rIlE "$sig" "$autodir" 2>/dev/null | head -10 || true)"
+        recent="$("$FIND" "$autodir" -maxdepth 4 -type f -mtime -7 ! -name '*.log' ! -name '*.sqlite*' ! -name '*.db*' -print 2>/dev/null | head -15 || true)"
+      fi
+      if [ -n "$hits" ]; then
+        echo "[ALERT] Suspicious signature found under $autodir:" >&2
+        printf '%s\n' "$hits" | sed 's/^/       /' >&2
+        failures=$((failures + 1))
+      else
+        echo "[OK]   no CCCS/Blockvora signatures in $autodir"
+      fi
+      if [ -n "$recent" ]; then
+        echo "[INFO] Files modified in last 7d under $autodir:"
+        printf '%s\n' "$recent" | sed 's/^/       /'
+      fi
+    done
+
+    if [ "$failures" -gt 0 ]; then
+      echo "verify-ide-integrity detected $failures issue(s)." >&2
+      exit 1
+    fi
+    echo "verify-ide-integrity: all checks passed."
+  '';
+in {
   # Add ability to used TouchID for sudo authentication
   security.pam.services.sudo_local.touchIdAuth = true;
+
+  # Declarative macOS Application Firewall (ALF).
+  # Re-enforced on every `darwin-rebuild switch`, preventing social-engineering
+  # "toggle firewall off" drift from persisting across rebuilds.
+  # Loopback (127.0.0.1 / ::1) traffic (e.g. aria2 RPC, local proxies) is unaffected.
+  networking.applicationFirewall = {
+    enable = true;
+    blockAllIncoming = true;
+    enableStealthMode = true;
+    # Defense-in-depth if blockAllIncoming is ever toggled off temporarily.
+    allowSigned = false;
+    allowSignedApp = false;
+  };
+
+  # On-demand TCC privacy reset command (`tcc-reset-all`).
+  #
+  # Deliberately NOT executed inside `system.activationScripts.postActivation`:
+  # wiping TCC grants on every `darwin-rebuild switch` interrupts active call
+  # cameras/screen sharing, keyboard utilities, and background downloads (e.g.
+  # aria2 writing to Downloads), and induces click-through "Allow" fatigue.
+  #
+  # IMPORTANT LIMITATION: resetting TCC only clears existing grants; once you
+  # re-approve an IDE or terminal, child processes it spawns inherit that grant.
+  # The primary boundary is NEVER granting Desktop, Documents, Downloads, or
+  # Full Disk Access to IDEs or terminals in the first place.
+  #
+  # Verified against macOS 27 `tccd` service names (`kTCCService*`).
+  # Deliberately EXCLUDED:
+  # - `SystemPolicyAppBundles` (App Management): omitted per user preference.
+  # - `Photos` / `PhotosAdd` (Bluesky Limited Access) & `FocusStatus` (Messages):
+  #   macOS SIP prevents scripts from re-granting specific apps; reset manually
+  #   only if you intend to wipe Bluesky/Messages too.
+  # - Local Network: managed by `nehelper` under SIP, not `tccutil`.
+  #
+  # Usage:
+  #   tcc-reset-all        -> resets the 17 user-scoped TCC services
+  #   sudo tcc-reset-all   -> resets all 17 user-scoped + 10 system-scoped services
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "tcc-reset-all" ''
+      set -u
+      primary_user=${lib.escapeShellArg config.system.primaryUser}
+      target_user="''${SUDO_USER:-$primary_user}"
+      failures=0
+
+      run_tcc_reset() {
+        local scope="$1"
+        local svc="$2"
+        shift 2
+        local out rc
+        out=$("$@" /usr/bin/tccutil reset "$svc" 2>&1)
+        rc=$?
+        if [ "$rc" -eq 0 ]; then
+          printf '[ok]   %-6s %s\n' "$scope" "$svc"
+        else
+          printf '[FAIL] %-6s %s (exit %d): %s\n' "$scope" "$svc" "$rc" "$out" >&2
+          failures=$((failures + 1))
+        fi
+      }
+
+      user_services=(
+        SystemPolicyDesktopFolder
+        SystemPolicyDocumentsFolder
+        SystemPolicyDownloadsFolder
+        SystemPolicyNetworkVolumes
+        SystemPolicyRemovableVolumes
+        AppleEvents
+        Calendar
+        AddressBook
+        Willow
+        MediaLibrary
+        WebBrowserPublicKeyCredential
+        Reminders
+        BluetoothAlways
+        Camera
+        Microphone
+        Motion
+        SpeechRecognition
+      )
+
+      system_services=(
+        Accessibility
+        AccessibilityPerTarget
+        DeveloperTool
+        SystemPolicyAllFiles
+        ListenEvent
+        ListenEventPerTarget
+        RemoteDesktop
+        ScreenCapture
+        AudioCapture
+        SystemPolicySysAdminFiles
+      )
+
+      if [ "$(/usr/bin/id -u)" -eq 0 ]; then
+        tcc_uid="$(/usr/bin/id -u -- "$target_user")"
+        echo "Resetting user-scoped TCC services for $target_user (uid $tcc_uid)..."
+        for svc in "''${user_services[@]}"; do
+          run_tcc_reset user "$svc" \
+            /bin/launchctl asuser "$tcc_uid" /usr/bin/sudo --user="$target_user" --set-home --
+        done
+
+        echo "Resetting system-scoped TCC services (excluding App Management)..."
+        for svc in "''${system_services[@]}"; do
+          run_tcc_reset system "$svc"
+        done
+      else
+        echo "Resetting user-scoped TCC services for $(/usr/bin/id -un)..."
+        for svc in "''${user_services[@]}"; do
+          run_tcc_reset user "$svc"
+        done
+        echo "Note: skipped system-scoped TCC services (Accessibility, FDA, ScreenCapture, etc.). Re-run with 'sudo tcc-reset-all' to reset those too." >&2
+      fi
+
+      if [ "$failures" -gt 0 ]; then
+        echo "tcc-reset-all finished with $failures error(s); check service names above." >&2
+        exit 1
+      fi
+    '')
+    verifyIdeIntegrity
+  ];
+
+  # Layer 1 GUI environment enforcement: macOS GUI apps launched via Finder/Dock/
+  # Spotlight do not read fish `home.sessionVariables`. Exporting `NPM_CONFIG_*`
+  # into the user's launchd environment ensures GUI/IDE subprocesses inherit
+  # `NPM_CONFIG_IGNORE_SCRIPTS=true`, which overrides any malicious project `.npmrc`
+  # (npm precedence: CLI flags > ENV vars > project .npmrc > user ~/.npmrc).
+  launchd.user.agents.npm-hardening-env = {
+    serviceConfig = {
+      Label = "org.nix-darwin.npm-hardening-env";
+      ProgramArguments = [
+        "/bin/sh"
+        "-c"
+        "/bin/launchctl setenv NPM_CONFIG_IGNORE_SCRIPTS true; /bin/launchctl setenv NPM_CONFIG_AUDIT true; /bin/launchctl setenv PNPM_CONFIG_IGNORE_SCRIPTS true"
+      ];
+      RunAtLoad = true;
+    };
+  };
+
+  # Layer 2 automatic login integrity check: invokes the immutable `/nix/store`
+  # binary directly on every user login, records full output to
+  # `~/Library/Logs/verify-ide-integrity.log`, and posts a macOS notification
+  # only when a check fails.
+  launchd.user.agents.verify-ide-integrity = {
+    serviceConfig = {
+      Label = "org.nix-darwin.verify-ide-integrity";
+      ProgramArguments = [
+        "/bin/sh"
+        "-c"
+        ''
+          mkdir -p "$HOME/Library/Logs"
+          log="$HOME/Library/Logs/verify-ide-integrity.log"
+          {
+            echo "=== verify-ide-integrity run: $(/bin/date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+            ${verifyIdeIntegrity}/bin/verify-ide-integrity
+          } > "$log" 2>&1 || /usr/bin/osascript -e 'display notification "Issues detected; inspect ~/Library/Logs/verify-ide-integrity.log" with title "verify-ide-integrity FAILED"'
+        ''
+      ];
+      RunAtLoad = true;
+    };
+  };
+
+  # Disable macOS Analytics & CrashReporter submission to Apple and app developers
+  # (matches Privacy & Security -> Analytics & Improvements -> Share Mac Analytics /
+  # Share with app developers = OFF).
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    /usr/bin/defaults write "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory" AutoSubmit -bool false
+    /usr/bin/defaults write "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory" ThirdPartyDataSubmit -bool false
+  '';
 
   # Set your time zone.
   time.timeZone = "Asia/Bangkok";
@@ -133,9 +541,16 @@
         };
         "com.apple.AdLib" = {
           allowApplePersonalizedAdvertising = false;
+          allowIdentifierForAdvertising = false;
+        };
+        "com.apple.assistant.support" = {
+          # 2 = Opted Out ("Improve Siri & Dictation" = OFF)
+          "Siri Data Sharing Opt-In Status" = 2;
         };
         # Prevent Photos from opening automatically when devices are plugged in
         "com.apple.ImageCapture".disableHotPlug = true;
+        # Always enforce Gatekeeper quarantine prompts for downloaded files
+        "com.apple.LaunchServices".LSQuarantine = true;
       };
 
       loginwindow = {

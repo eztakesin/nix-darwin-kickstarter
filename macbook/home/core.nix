@@ -78,8 +78,10 @@
     nil
     # Uniform formatter for simple languages, as part of the Tree-sitter ecosystem
     topiary
-    # Find and fix problems in your JavaScript code
-    eslint
+    # Removed standalone `eslint` CLI from host toolchain (Layer 1 hardening):
+    # ESLint executes arbitrary JS inside workspace config files (.eslintrc.cjs /
+    # eslint.config.js). Run inside a disposable VM or project `nix develop` instead.
+    # eslint
     # HTML/CSS/JSON/ESLint language servers extracted from vscode
     vscode-langservers-extracted
     # Language Server for YAML Files
@@ -110,10 +112,17 @@
 
     # A package manager for Lua modules.
     luarocks
-    # Event-driven I/O framework for the V8 JavaScript engine
+    # Event-driven I/O framework for the V8 JavaScript engine.
+    # Retained on host ONLY because Antigravity/Claude MCP servers and LSPs rely
+    # on `node` (do NOT enable conflicting host `node-tripwire` wrappers while
+    # these MCP plugins remain active). Install lifecycle hooks are disabled via
+    # `NPM_CONFIG_IGNORE_SCRIPTS=true` (shell + launchd user env) and `~/.npmrc`.
+    # NOTE: `ignore-scripts` does NOT block `npx`, `npm run`, or direct `node`
+    # execution — run untrusted JS/Web3 repos strictly inside a disposable VM.
     nodejs_26
-    # Fast, disk space efficient package manager for JavaScript
-    pnpm
+    # Removed standalone `pnpm` from host toolchain (Layer 1 hardening):
+    # no workspace project uses pnpm-lock.yaml; use a disposable VM or `nix develop`.
+    # pnpm
     # Eclipse Temurin, prebuilt OpenJDK binary
     temurin-bin-26
     # Install and run Python applications in isolated environments
@@ -129,10 +138,11 @@
     # antigravity-ide
     # AI coding agent built for the terminal
     opencode
-    # AI coding agent desktop client
-    opencode-desktop
+    # `opencode-desktop` moved to `environment.systemPackages` (modules/apps.nix)
+    # so `/Applications/Nix Apps/OpenCode.app` is root-owned and read-only (Layer 2).
     cursor-cli
-    code-cursor
+    # Cursor IDE itself is managed below via `programs.cursor` so its
+    # security settings stay declaratively enforced alongside VS Code.
     # Parser generator tool and an incremental parsing library
     tree-sitter
     # Azure CLI (re-enabled once upstream nixpkgs resolved the invoke 3 / fabric
@@ -208,6 +218,54 @@
     # Rust implementation of GNU findutils
     uutils-findutils
   ];
+  # Common security baseline enforced on every activation for BOTH VS Code and Cursor.
+  # Every key here was verified present in both Visual Studio Code.app and Cursor.app
+  # (`Contents/Resources/app`). Paired with `mutableUserSettings = true` so interactive
+  # UI tweaks (theme, font size, etc.) stay writable while security keys are re-asserted.
+  #
+  # Defense-in-depth lesson from the 2026-12-10 Blockvora incident:
+  #   - Trigger 1 hijacked VS Code's integrated terminal via `.vscode/settings.json`
+  #     (did NOT use tasks.json -> disabling auto-tasks alone would NOT block it).
+  #   - Trigger 2 used `.vscode/tasks.json` (`runOn: "folderOpen"`).
+  #   - Primary boundary remains Workspace Trust (NEVER trust untrusted repos) +
+  #     opening interview/untrusted code only inside a disposable VM/container.
+  commonIdeSecuritySettings = {
+    "security.workspace.trust.enabled" = true;
+    "security.workspace.trust.startupPrompt" = "always";
+    "security.workspace.trust.untrustedFiles" = "prompt";
+    "security.workspace.trust.banner" = "always";
+    "security.workspace.trust.emptyWindow" = false;
+
+    "task.allowAutomaticTasks" = "off";
+    "npm.autoDetect" = "off";
+    "npm.fetchOnlinePackageInfo" = false;
+    "telemetry.telemetryLevel" = "off";
+  };
+
+  # Extra security keys verified in Visual Studio Code.app (plus installed
+  # ms-vscode.makefile-tools and ms-vscode.cmake-tools extensions).
+  # Omitted from Cursor because grep against Cursor.app returned 0 matches for:
+  #   terminal.integrated.allowInUntrustedWorkspace, makefile.configureOnOpen,
+  #   cmake.configureOnOpen, chat.tools.global.autoApprove,
+  #   chat.tools.terminal.enableAutoApprove,
+  #   chat.tools.terminal.autoApproveWorkspaceNpmScripts,
+  #   chat.tools.terminal.blockDetectedFileWrites
+  vscodeSecuritySettings =
+    commonIdeSecuritySettings
+    // {
+      "terminal.integrated.allowInUntrustedWorkspace" = false;
+      "makefile.configureOnOpen" = false;
+      "cmake.configureOnOpen" = false;
+
+      # Block AI chat tools from silently auto-approving shell commands or
+      # workspace npm scripts (overrides any stale chat.tools.terminal.autoApprove entries).
+      "chat.tools.global.autoApprove" = false;
+      "chat.tools.terminal.enableAutoApprove" = false;
+      "chat.tools.terminal.autoApproveWorkspaceNpmScripts" = false;
+      "chat.tools.terminal.blockDetectedFileWrites" = "outsideWorkspace";
+    };
+
+  cursorSecuritySettings = commonIdeSecuritySettings;
 in {
   # ── ANDROID_HOME (2026-08-29) ──
   #
@@ -226,7 +284,27 @@ in {
   home.sessionVariables = {
     ANDROID_HOME = "${androidSdk}/libexec/android-sdk";
     ANDROID_SDK_ROOT = "${androidSdk}/libexec/android-sdk";
+
+    # Layer 1 JS/npm hardening: disable npm/pnpm install lifecycle scripts
+    # (preinstall/install/postinstall) via environment variables, which take
+    # precedence over malicious project `.npmrc` files (npm precedence:
+    # CLI flags > ENV vars > project .npmrc > user ~/.npmrc).
+    # Also exported to macOS GUI apps via `launchd.user.agents.npm-hardening-env`
+    # in `modules/system.nix`. Note: does NOT restrict `npx`, `npm run`, or direct
+    # `node` execution. Override only for trusted packages with `--ignore-scripts=false`.
+    NPM_CONFIG_IGNORE_SCRIPTS = "true";
+    NPM_CONFIG_AUDIT = "true";
+    PNPM_CONFIG_IGNORE_SCRIPTS = "true";
   };
+
+  # Secondary fallback `~/.npmrc` backed by read-only `/nix/store`. Note that a
+  # project-local `.npmrc` overrides `~/.npmrc`, so the ENV vars above (and the
+  # launchd agent for GUI apps) are the authoritative enforcement layer.
+  home.file.".npmrc".text = ''
+    ignore-scripts=true
+    audit=true
+    fund=false
+  '';
 
   home.packages = with pkgs;
     [
@@ -234,59 +312,42 @@ in {
       androidSdk # Android Emulator + SDK (see let-block above)
       # coursera-dl
       nix-prefetch
-      deno
+      # Removed standalone `deno` from host toolchain (Layer 1 hardening):
+      # no workspace project uses deno.json; run in a disposable VM or `nix develop`.
+      # deno
       # Julia — julia-bin repacks the official arm64 binaries (no local
       # compile; Pkg works normally, packages live in ~/.julia).
       # Replaces the `julia` brew.
       julia-bin
-      # easylpac now ships its own Applications/EasyLPAC.app upstream
-      # (nixpkgs#545100, merged 2026-08-10) — the local easylpac-app
-      # wrapper was dropped to avoid a colliding bundle at the same path.
-      easylpac
-      # .app launcher for xournalpp, whose nixpkgs darwin build still
-      # ships no bundle (upstream icon; CLI bin comes from the package
-      # below). Second-wave PR pending — drop this too once it lands.
-      my.pkgs.xournalpp-app
-      # Modern media player for macOS
-      iina
-      # Vector graphics editor
-      inkscape-with-extensions
-      # Full-featured download manager, rebuilt from scratch with Tauri 2,
-      # Vue 3, and Rust — formerly Motrix Next (renamed upstream in v4.0.0;
-      # nixpkgs#566586). The bundle is Rayburst.app with a new bundle id,
-      # so Dock pin, Spotlight entry and task history did not carry over.
-      rayburst
-      # General-purpose media player
-      mpv
-      # Proton Mail official desktop app (repack of the upstream dmg).
-      # Updates ride nixpkgs bumps — the app's built-in auto-update is
-      # inert in the read-only store copy. protonmail-bridge (separate,
-      # for another mailbox via IMAP/SMTP) is unrelated to this app.
-      protonmail-desktop
-      # Qalculate GUI — same engine as qalc; ships a real .app on darwin
-      # (upstream publishes no macOS binaries; brew only has formulae,
-      # which are dead on the macOS 27 beta)
-      # qalculate-qt
-      # Unofficial enhanced version of qBittorrent, a BitTorrent client
-      qbittorrent-enhanced
-      # TODO: Full-featured e-mail client
-      thunderbird
-      # Network protocol analyzer — GUI app here (real .app copy in
-      # ~/Applications, Spotlight-indexed); bundles tshark/dumpcap CLI.
-      # Capture needs sudo (no ChmodBPF on the nix build).
-      wireshark
-      # Xournal++ is a handwriting Notetaking software with PDF annotation support
-      xournalpp
-      # zoom.us video conferencing application
-      zoom-us
+      # All Nix GUI .app bundles (easylpac, xournalpp-app, iina, inkscape,
+      # rayburst, mpv, protonmail-desktop, qbittorrent-enhanced, thunderbird,
+      # wireshark, xournalpp, zoom-us) moved to `environment.systemPackages`
+      # in `modules/apps.nix` so they deploy root-owned and read-only under
+      # `/Applications/Nix Apps/` (Layer 2 hardening).
     ]
     ++ lspPackages
     ++ cliPackages;
 
-  # install VS Code via Home Manager
+  # Manage VS Code settings and extensions declaratively via Home Manager.
+  # Layer 2 hardening:
+  # - `package = null`: Visual Studio Code.app is installed via
+  #   `environment.systemPackages` (modules/apps.nix) into root-owned, read-only
+  #   `/Applications/Nix Apps/Visual Studio Code.app` so same-user malware cannot
+  #   inject into `@vscode/deviceid/dist/index.js` (CCCS TA25-0064).
+  # - `mutableExtensionsDir = false`: `~/.vscode/extensions` becomes a read-only
+  #   `/nix/store` symlink, blocking extension sideloading and imperative updates.
+  #   (On first switch on an existing Mac, remove any old mutable `~/.vscode/extensions`
+  #   directory first so Home Manager can replace it with the read-only symlink.)
   programs.vscode = {
     enable = true;
-    profiles.default.extensions = with pkgs.vscode-extensions;
+    package = null;
+    mutableExtensionsDir = false;
+    profiles.default = {
+      mutableUserSettings = true;
+      enableUpdateCheck = false;
+      enableExtensionUpdateCheck = false;
+      userSettings = vscodeSecuritySettings;
+      extensions = with pkgs.vscode-extensions;
       [
         rust-lang.rust-analyzer # Advanced Rust language server
         nomicfoundation.hardhat-solidity # Solidity language server by Nomic Foundation (Foundry-aware)
@@ -305,11 +366,19 @@ in {
         ms-vscode.hexeditor # Hex editor for binary files
         streetsidesoftware.code-spell-checker # Spell checker for source code and comments
         ms-vscode.anycode # Basic IntelliSense for unsupported languages
-        wix.vscode-import-cost # Shows size of imported packages inline
+        # Removed `wix.vscode-import-cost` (Layer 1 surface reduction): evaluates
+        # imported JS packages inside the IDE extension host. Note that other
+        # installed extensions (rust-analyzer, Gradle, Hardhat, Prettier) also
+        # execute workspace code once a folder is trusted — Workspace Trust and
+        # disposable VM isolation remain the primary security gate.
         christian-kohler.path-intellisense # Auto-completes file paths in import statements
         alexdima.copy-relative-path # Adds command to copy relative file path
         ms-vscode.makefile-tools # Makefile support with IntelliSense and debugging
         vscjava.vscode-gradle # Gradle support for Java projects
+        # Runtime extension dependencies explicitly declared so locking
+        # `mutableExtensionsDir = false` does not break stripe / swift-vscode.
+        ms-dotnettools.vscode-dotnet-runtime # Required by stripe.vscode-stripe
+        llvm-vs-code-extensions.lldb-dap # Required by swiftlang.swift-vscode
       ]
       ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
         # bbenoist.nix                             # Basic syntax highlighting for Nix
@@ -376,12 +445,13 @@ in {
           version = "0.2.11";
           sha256 = "sha256-yPVhhsAUZxnlhj58fXkk+yhxop2q7YJ6X4W9dXGKJfo=";
         }
-        {
-          name = "vscode-tailwindcss";
-          publisher = "bradlc";
-          version = "0.15.0";
-          sha256 = "sha256-W31OlLnRK4YECKToeG6gfpnvjbVHt4BToSF01lGwvEM=";
-        }
+        # Removed `bradlc.vscode-tailwindcss` (Layer 1 surface reduction):
+        # Evaluates workspace `tailwind.config.js` in trusted workspaces (CCCS
+        # TA25-0064 documented a whitespace-padded `tailwind.config.js` loader
+        # triggered when interacting with a repo, without naming this extension
+        # specifically). Note that rust-analyzer, Gradle, Hardhat, and Prettier
+        # also run workspace code once trusted; Workspace Trust + VM isolation
+        # remain the primary boundary.
         {
           name = "catppuccin-vsc";
           publisher = "catppuccin";
@@ -394,12 +464,9 @@ in {
           version = "0.10.0";
           sha256 = "sha256-WTKVHrhBeAocP+stskFsSFtd0aR3u1TTEMYtdxj1tlY=";
         }
-        {
-          name = "vscode-eslint";
-          publisher = "dbaeumer";
-          version = "3.0.24";
-          sha256 = "sha256-ZQVzpSSLf3tpO4QtLjbCOje3L5/EqzT9A9IOssl6e54=";
-        }
+        # Removed `dbaeumer.vscode-eslint` (Layer 1 surface reduction):
+        # Loads and executes workspace `.eslintrc*` / `eslint.config.*` and local
+        # `node_modules/eslint` in trusted workspaces.
         {
           name = "binary-plist";
           publisher = "dnicolson";
@@ -599,5 +666,20 @@ in {
           sha256 = "sha256-2Bxc6DqyBSKjw5Yy3/U3yOQ2IiXMrEQfJk/zxbVF2ng=";
         }
       ];
+    };
+  };
+
+  # Manage Cursor settings declaratively via Home Manager.
+  # Layer 2 hardening: `package = null` because `code-cursor` is installed via
+  # `environment.systemPackages` (modules/apps.nix) into root-owned, read-only
+  # `/Applications/Nix Apps/Cursor.app`, preventing `@vscode/deviceid/dist/index.js`
+  # injection while keeping Cursor's built-in extension dir functional.
+  programs.cursor = {
+    enable = true;
+    package = null;
+    profiles.default = {
+      mutableUserSettings = true;
+      userSettings = cursorSecuritySettings;
+    };
   };
 }

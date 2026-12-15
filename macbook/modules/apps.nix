@@ -18,10 +18,11 @@
     # fish itself is installed by programs.fish.enable (system.nix) — the
     # nix-darwin module adds it to systemPackages, which keeps the login
     # shell path /run/current-system/sw/bin/fish valid.
-    # kitty + neovim/git/fd/ripgrep/jq/starship are managed by home-manager
-    # programs.* modules (home/) — do not also list them here. kitty.app is
-    # the real copy in ~/Applications/Home Manager Apps (pin the Dock icon
-    # from there, not /Applications/Nix Apps).
+    # neovim/git/fd/ripgrep/jq/starship are managed by home-manager
+    # programs.* modules (home/) — do not also list them here.
+    # All Nix-managed GUI .app bundles (including kitty, IDEs, pinentry-mac,
+    # and desktop apps) are installed below via environment.systemPackages so
+    # they deploy root-owned and read-only under /Applications/Nix Apps/.
     alejandra
     # pinentry_mac       # owned by home/gpg.nix via home.packages
     # just # use Justfile to simplify nix-darwin's commands
@@ -102,6 +103,45 @@
     # ~/Applications (Spotlight-indexed); it bundles the full CLI (tshark,
     # dumpcap, …) — wireshark-cli and tshark are the same nixpkgs package
     # and were redundant. Capture still needs sudo (no ChmodBPF).
+
+    # ── Layer 2: Root-owned, read-only Nix GUI .app bundles ──────────────────
+    # Installing ALL Nix-managed GUI apps in `environment.systemPackages` causes
+    # nix-darwin's `applications` activation script to rsync them into
+    # `/Applications/Nix Apps/` owned by `root:admin` with `--chmod=-w`, leaving
+    # user-writable `~/Applications/Home Manager Apps/` empty.
+    # This blocks same-user malware (e.g. CCCS TA25-0064 / InvisibleFerret
+    # `ss_inz`) from editing `@vscode/deviceid/dist/index.js` or any other
+    # Nix GUI app bundle in place.
+    #
+    # Known macOS boundary: `/Applications` itself is `drwxrwxr-x root:admin`,
+    # so a process running as an `admin`-group user cannot modify files inside
+    # `/Applications/Nix Apps/*.app`, but could rename/swap the whole `Nix Apps`
+    # folder. `verify-ide-integrity` (modules/system.nix, also run at login via
+    # launchd) detects swaps by verifying `uid=0` on `/Applications/Nix Apps`,
+    # byte-for-byte checksum parity against `/run/current-system/Applications/`,
+    # plus pinned Apple Team IDs (`codesign -R`) and `spctl --assess`.
+    #
+    # Home Manager manages settings/extensions for VS Code, Cursor, and kitty
+    # with `package = null`. After first switch, remove any stale copies left in
+    # `~/Applications/Home Manager Apps/` and re-pin Dock icons to
+    # `/Applications/Nix Apps/`.
+    vscode
+    code-cursor
+    opencode-desktop
+    protonmail-desktop
+    kitty
+    pinentry_mac
+    easylpac
+    my.pkgs.xournalpp-app
+    iina
+    inkscape-with-extensions
+    rayburst
+    mpv
+    qbittorrent-enhanced
+    thunderbird
+    wireshark
+    xournalpp
+    zoom-us
   ];
   environment.variables.EDITOR = "nvim";
 

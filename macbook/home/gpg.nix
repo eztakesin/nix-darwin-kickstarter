@@ -66,16 +66,29 @@
   # ~/.gnupg/gpg-agent.conf — written manually because services.gpg-agent
   # in home-manager is Linux/launchd-flavored; writing the file is portable.
   #
+  # Security rule: NEVER add disk-based software SSH keys to `~/.gnupg/sshcontrol`.
+  # Keep gpg-agent SSH support strictly for YubiKey OpenPGP card keys (with
+  # physical touch policy set to `on` or `fixed` via `ykman openpgp keys set-touch`).
+  #
   # After `darwin-rebuild switch`, reload the agent with:
   #   gpgconf --kill gpg-agent
   home.file.".gnupg/gpg-agent.conf".text = ''
     # Managed by home-manager (home/gpg.nix)
 
-    # PIN cache lifetimes (seconds). 10 min idle, 30 min max.
-    default-cache-ttl 600
-    max-cache-ttl 1800
-    default-cache-ttl-ssh 600
-    max-cache-ttl-ssh 1800
+    # Never allow pinentry-mac to save or read passphrases in macOS Keychain
+    # (`svce="GnuPG"`). Closes silent same-user passphrase/unlock abuse via
+    # gpg-agent / pinentry-mac.
+    no-allow-external-cache
+
+    # Short PIN cache lifetimes (seconds): 1 min idle, 5 min max.
+    # NOTE: These TTLs only govern gpg-agent's host-side cache; they do NOT
+    # control the YubiKey OpenPGP card's own on-card PIN verification state
+    # while the card stays powered. Keep `Require PIN for signature: Always`
+    # and per-key `Touch policy: On/Fixed` enabled on the YubiKey itself.
+    default-cache-ttl 60
+    max-cache-ttl 300
+    default-cache-ttl-ssh 60
+    max-cache-ttl-ssh 300
 
     # Native macOS pinentry GUI. Pulled from the Nix store.
     pinentry-program ${pkgs.pinentry_mac}/Applications/pinentry-mac.app/Contents/MacOS/pinentry-mac
@@ -85,7 +98,9 @@
     enable-ssh-support
   '';
 
-  home.packages = [pkgs.pinentry_mac];
+  # `pinentry_mac` moved to `environment.systemPackages` (modules/apps.nix) so
+  # `/Applications/Nix Apps/pinentry-mac.app` is root-owned and read-only (Layer 2);
+  # `gpg-agent.conf` above references the immutable `/nix/store` binary directly.
 
   # Wire up the SSH agent socket so ssh/git automatically use gpg-agent.
   # Also export GPG_TTY so pinentry knows where to draw the TTY prompt
