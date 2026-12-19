@@ -92,6 +92,13 @@ in {
       receive.fsckObjects = true;
       protocol.file.allow = "user";
 
+      # Our own GitHub owners over SSH with the YubiKey FIDO2 key (ssh.nix
+      # "github.com"): git keeps no token, every fetch/push needs a touch.
+      # Only these owners: public https clones of other people's repos stay
+      # https and need no key. See gh.nix.
+      url."git@github.com:Starry-Sky-Federation/".insteadOf = "https://github.com/Starry-Sky-Federation/";
+      url."git@github.com:eztakesin/".insteadOf = "https://github.com/eztakesin/";
+
       # Pull.
       pull.ff = "only";
 
