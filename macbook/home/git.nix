@@ -64,6 +64,15 @@ in {
           };
         };
       }
+      # Machine-local git settings that do not belong in a public repository:
+      # which remotes are rewritten from https to SSH (`url.<base>.insteadOf`),
+      # so that git reaches them with the YubiKey FIDO2 key (ssh.nix
+      # "github.com") and keeps no token for them. Same idea as the include in
+      # ssh.nix. The file is not tracked (listed in .git/info/exclude of this
+      # checkout) and is created by hand, mode 0600. git skips an include that
+      # does not exist, so a fresh clone evaluates and works without it; the
+      # remotes then simply stay on https.
+      {path = "~/Workspace/nix-darwin-kickstarter/macbook/home/git-local.inc";}
     ];
 
     settings = {
@@ -91,6 +100,17 @@ in {
       fetch.fsckObjects = true;
       receive.fsckObjects = true;
       protocol.file.allow = "user";
+
+      # No credential helper at all. The git that Nix ships sets
+      # `credential.helper = osxkeychain` in its own system-level
+      # etc/gitconfig; an empty value here clears the helpers inherited from
+      # lower-priority files (git-config(1), credential.helper). Without it a
+      # token pasted once at an https password prompt would be stored in the
+      # login keychain without a question, and any process of this user could
+      # read it back with `git credential-osxkeychain get`, no YubiKey
+      # involved. With it git asks every time and stores nothing; the remotes
+      # that matter go over SSH anyway (the local include above, gh.nix).
+      credential.helper = "";
 
       # Pull.
       pull.ff = "only";
