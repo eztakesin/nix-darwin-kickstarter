@@ -263,6 +263,10 @@
       "chat.tools.terminal.enableAutoApprove" = false;
       "chat.tools.terminal.autoApproveWorkspaceNpmScripts" = false;
       "chat.tools.terminal.blockDetectedFileWrites" = "outsideWorkspace";
+
+      # Declaratively enable Agent Skills discovery for VS Code GitHub Copilot
+      # (Student Pack reads ~/.claude/skills/* managed by home/agent-skills.nix).
+      "chat.useAgentSkills" = true;
     };
 
   cursorSecuritySettings = commonIdeSecuritySettings;

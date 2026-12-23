@@ -2,6 +2,8 @@
 # Never auto-updates on rebuild; update manually via `just update-skills`
 # and inspect `git diff pkgs/_sources/generated.json` before switching.
 
+# --- Existing Apple / Mobile / Compose skills (8 repos) ---
+
 [skill-swift-testing]
 src.git = "https://github.com/AvdLee/Swift-Testing-Agent-Skill"
 fetch.github = "AvdLee/Swift-Testing-Agent-Skill"
@@ -33,3 +35,99 @@ fetch.github = "aldefy/compose-skill"
 [skill-app-store-review]
 src.git = "https://github.com/safaiyeh/app-store-review-skill"
 fetch.github = "safaiyeh/app-store-review-skill"
+
+# --- Mobile Development additions (2026-12-22 survey) ---
+
+[skill-ecc-mobile]
+src.git = "https://github.com/ahmed3elshaer/everything-claude-code-mobile"
+fetch.github = "ahmed3elshaer/everything-claude-code-mobile"
+
+[skill-expo]
+src.git = "https://github.com/expo/skills"
+fetch.github = "expo/skills"
+
+[skill-qa]
+src.git = "https://github.com/petrkindlmann/qa-skills"
+fetch.github = "petrkindlmann/qa-skills"
+
+[skill-play-billing]
+src.git = "https://github.com/RevenueCat/play-billing-skills"
+fetch.github = "RevenueCat/play-billing-skills"
+
+[skill-axiom]
+src.git = "https://github.com/CharlesWiltgen/Axiom"
+fetch.github = "CharlesWiltgen/Axiom"
+
+[skill-swift-security]
+src.git = "https://github.com/ivan-magda/swift-security-skill"
+fetch.github = "ivan-magda/swift-security-skill"
+
+[skill-android-agent]
+src.git = "https://github.com/piyushverma0/android-agent-skills"
+fetch.github = "piyushverma0/android-agent-skills"
+
+[skill-firebase]
+src.git = "https://github.com/firebase/agent-skills"
+fetch.github = "firebase/agent-skills"
+
+[skill-owasp-playbook]
+src.git = "https://github.com/OWASP/secure-agent-playbook"
+fetch.github = "OWASP/secure-agent-playbook"
+
+[skill-secure-vibe]
+src.git = "https://github.com/ShieldNet-360/secure-vibe"
+fetch.github = "ShieldNet-360/secure-vibe"
+
+# --- Web, Diagrams & Realtime ---
+
+[skill-web-quality]
+src.git = "https://github.com/addyosmani/web-quality-skills"
+fetch.github = "addyosmani/web-quality-skills"
+
+[skill-arch-diagram]
+src.git = "https://github.com/konraddzbik/architecture-diagram-skill"
+fetch.github = "konraddzbik/architecture-diagram-skill"
+
+[skill-jeffallan]
+src.git = "https://github.com/Jeffallan/claude-skills"
+fetch.github = "Jeffallan/claude-skills"
+
+# --- Cloudflare Ecosystem ---
+
+[skill-cloudflare]
+src.git = "https://github.com/cloudflare/skills"
+fetch.github = "cloudflare/skills"
+
+[skill-jezweb-cf]
+src.manual = "v1-final"
+fetch.github = "jezweb/claude-skills"
+
+[skill-terminal-cf]
+src.git = "https://github.com/TerminalSkills/skills"
+fetch.github = "TerminalSkills/skills"
+
+# --- Languages & Code Quality ---
+
+[skill-rust]
+src.git = "https://github.com/leonardomso/rust-skills"
+fetch.github = "leonardomso/rust-skills"
+
+[skill-wshobson]
+src.git = "https://github.com/wshobson/agents"
+fetch.github = "wshobson/agents"
+
+[skill-ecc]
+src.git = "https://github.com/affaan-m/ECC"
+fetch.github = "affaan-m/ECC"
+
+[skill-golang]
+src.git = "https://github.com/samber/cc-skills-golang"
+fetch.github = "samber/cc-skills-golang"
+
+[skill-addy-agent]
+src.git = "https://github.com/addyosmani/agent-skills"
+fetch.github = "addyosmani/agent-skills"
+
+[skill-corporate-naming]
+src.git = "https://github.com/SupratickDey/corporate-coding-skills"
+fetch.github = "SupratickDey/corporate-coding-skills"

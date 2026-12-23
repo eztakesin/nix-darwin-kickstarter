@@ -6,6 +6,30 @@
   dockerTools,
 }:
 {
+  skill-addy-agent = {
+    pname = "skill-addy-agent";
+    version = "702dac3bb2282d8c88c003acb15070e21331cd08";
+    src = fetchFromGitHub {
+      owner = "addyosmani";
+      repo = "agent-skills";
+      rev = "702dac3bb2282d8c88c003acb15070e21331cd08";
+      fetchSubmodules = false;
+      sha256 = "sha256-Pa4r1E6ndnqNnMIFISkAq+sIo47NQOxe22tF93vOexo=";
+    };
+    date = "2026-12-22";
+  };
+  skill-android-agent = {
+    pname = "skill-android-agent";
+    version = "bb5b81ed474a40e5aad0d8a1115044af963a0ea9";
+    src = fetchFromGitHub {
+      owner = "piyushverma0";
+      repo = "android-agent-skills";
+      rev = "bb5b81ed474a40e5aad0d8a1115044af963a0ea9";
+      fetchSubmodules = false;
+      sha256 = "sha256-cH3ixui0OI56TLrC19pZ2jA2S4W2ZhmCs9TfvrVOzHg=";
+    };
+    date = "2026-04-27";
+  };
   skill-app-store-review = {
     pname = "skill-app-store-review";
     version = "7197cff003728b660542b37d6b6d0167fe2ec1ed";
@@ -17,6 +41,42 @@
       sha256 = "sha256-SlvmMhME544cukb3DAHNaCh125BNTcL7dL5F1NnP39M=";
     };
     date = "2026-10-16";
+  };
+  skill-arch-diagram = {
+    pname = "skill-arch-diagram";
+    version = "7ae6a5e00331ac847f9488d1ad6af43fd5b179c8";
+    src = fetchFromGitHub {
+      owner = "konraddzbik";
+      repo = "architecture-diagram-skill";
+      rev = "7ae6a5e00331ac847f9488d1ad6af43fd5b179c8";
+      fetchSubmodules = false;
+      sha256 = "sha256-hV/4JLF2dMnktmjZgEusc8Gc/9Kt9VpyLm3LwfWLPu8=";
+    };
+    date = "2026-12-03";
+  };
+  skill-axiom = {
+    pname = "skill-axiom";
+    version = "03db10319167698f3f662df8dd481c71d2001797";
+    src = fetchFromGitHub {
+      owner = "CharlesWiltgen";
+      repo = "Axiom";
+      rev = "03db10319167698f3f662df8dd481c71d2001797";
+      fetchSubmodules = false;
+      sha256 = "sha256-m6uW7v0y6DnqOt3p4dE+Ln67RcnZAEX6ph8ldxb/LOY=";
+    };
+    date = "2026-12-17";
+  };
+  skill-cloudflare = {
+    pname = "skill-cloudflare";
+    version = "632f781b4a1f889050af7dbf70e83375135ba1ad";
+    src = fetchFromGitHub {
+      owner = "cloudflare";
+      repo = "skills";
+      rev = "632f781b4a1f889050af7dbf70e83375135ba1ad";
+      fetchSubmodules = false;
+      sha256 = "sha256-++FkCxzb9u3upAcR3PGt2Ial12xvjAn5JQ7yDwUA7ho=";
+    };
+    date = "2026-12-17";
   };
   skill-compose = {
     pname = "skill-compose";
@@ -42,6 +102,101 @@
     };
     date = "2026-03-02";
   };
+  skill-corporate-naming = {
+    pname = "skill-corporate-naming";
+    version = "7da061c3080ef5840a724ec5c46385ef40d959ed";
+    src = fetchFromGitHub {
+      owner = "SupratickDey";
+      repo = "corporate-coding-skills";
+      rev = "7da061c3080ef5840a724ec5c46385ef40d959ed";
+      fetchSubmodules = false;
+      sha256 = "sha256-plvNd0RKlrQb0CMM4u/V2Q3YpyRfDO6wkwYq8kqvU2M=";
+    };
+    date = "2026-12-23";
+  };
+  skill-ecc = {
+    pname = "skill-ecc";
+    version = "c2b761e6b59a08233e5fb8292a9ddd4cf64cbba2";
+    src = fetchFromGitHub {
+      owner = "affaan-m";
+      repo = "ECC";
+      rev = "c2b761e6b59a08233e5fb8292a9ddd4cf64cbba2";
+      fetchSubmodules = false;
+      sha256 = "sha256-Sa6f358VG4m+fX2R8ZT77Qxs3scV6n47X56XgaeqtOQ=";
+    };
+    date = "2026-12-23";
+  };
+  skill-ecc-mobile = {
+    pname = "skill-ecc-mobile";
+    version = "d94b24037d719bf64794cd385e99fa775a8de428";
+    src = fetchFromGitHub {
+      owner = "ahmed3elshaer";
+      repo = "everything-claude-code-mobile";
+      rev = "d94b24037d719bf64794cd385e99fa775a8de428";
+      fetchSubmodules = false;
+      sha256 = "sha256-esmHuMIV0J0eeFzI9Fu/DFnaUmeeswInz/S4JVeUpL0=";
+    };
+    date = "2026-06-14";
+  };
+  skill-expo = {
+    pname = "skill-expo";
+    version = "759923e0f388dbdab41d014a47fbf87a74bf6621";
+    src = fetchFromGitHub {
+      owner = "expo";
+      repo = "skills";
+      rev = "759923e0f388dbdab41d014a47fbf87a74bf6621";
+      fetchSubmodules = false;
+      sha256 = "sha256-qbnHS5qrM7/PGU5G+Uy8hY/rSBZLKdggOBtgGRDLPG0=";
+    };
+    date = "2026-12-17";
+  };
+  skill-firebase = {
+    pname = "skill-firebase";
+    version = "6bacac67107360520b53232f54c1cd44e373a813";
+    src = fetchFromGitHub {
+      owner = "firebase";
+      repo = "agent-skills";
+      rev = "6bacac67107360520b53232f54c1cd44e373a813";
+      fetchSubmodules = false;
+      sha256 = "sha256-YDkaXbF+5cic+hlBodjVRiNpvP/UxaAwOzLAajjGqRU=";
+    };
+    date = "2026-12-17";
+  };
+  skill-golang = {
+    pname = "skill-golang";
+    version = "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf";
+    src = fetchFromGitHub {
+      owner = "samber";
+      repo = "cc-skills-golang";
+      rev = "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf";
+      fetchSubmodules = false;
+      sha256 = "sha256-TN8QHFraNOhy33ukIRl1dWDl9b1wZrPES0UG0gV9nc0=";
+    };
+    date = "2026-12-01";
+  };
+  skill-jeffallan = {
+    pname = "skill-jeffallan";
+    version = "2a775921812cc1621a104c29adc2a72d0d243b9d";
+    src = fetchFromGitHub {
+      owner = "Jeffallan";
+      repo = "claude-skills";
+      rev = "2a775921812cc1621a104c29adc2a72d0d243b9d";
+      fetchSubmodules = false;
+      sha256 = "sha256-hA/haq7x+6bsdqhJrRu4vLppH1tZQ0eWjJzy+wSeKBU=";
+    };
+    date = "2026-12-20";
+  };
+  skill-jezweb-cf = {
+    pname = "skill-jezweb-cf";
+    version = "v1-final";
+    src = fetchFromGitHub {
+      owner = "jezweb";
+      repo = "claude-skills";
+      rev = "v1-final";
+      fetchSubmodules = false;
+      sha256 = "sha256-Vxz7fkAzaz7BtvsLTuw6jwneMXnanxpMIoWsTZEkYKA=";
+    };
+  };
   skill-mobile-security = {
     pname = "skill-mobile-security";
     version = "9edac3bd0a8a337cfc8b77fc42e046b7961b1390";
@@ -54,6 +209,66 @@
     };
     date = "2026-10-09";
   };
+  skill-owasp-playbook = {
+    pname = "skill-owasp-playbook";
+    version = "65d4efd2cd0b081d52101e9708792b944e4ddebb";
+    src = fetchFromGitHub {
+      owner = "OWASP";
+      repo = "secure-agent-playbook";
+      rev = "65d4efd2cd0b081d52101e9708792b944e4ddebb";
+      fetchSubmodules = false;
+      sha256 = "sha256-e9riOqfmXX3Bvrlvr7D5p6QHweg1j8GTlRDBNBJzjVs=";
+    };
+    date = "2026-10-15";
+  };
+  skill-play-billing = {
+    pname = "skill-play-billing";
+    version = "c3d25b8f19ed34a1d96e299222d349bd8521bb88";
+    src = fetchFromGitHub {
+      owner = "RevenueCat";
+      repo = "play-billing-skills";
+      rev = "c3d25b8f19ed34a1d96e299222d349bd8521bb88";
+      fetchSubmodules = false;
+      sha256 = "sha256-DynkowooJ6sN+t9LA3kDk9jaH0wD6L0ygxXV8PHjwes=";
+    };
+    date = "2026-11-16";
+  };
+  skill-qa = {
+    pname = "skill-qa";
+    version = "5087a3461d49da76b1e794d9b0bfbd23f38dc75b";
+    src = fetchFromGitHub {
+      owner = "petrkindlmann";
+      repo = "qa-skills";
+      rev = "5087a3461d49da76b1e794d9b0bfbd23f38dc75b";
+      fetchSubmodules = false;
+      sha256 = "sha256-0KsrzoGR884RRz+wEmK3sqg9YdD6yUEwkuG0+cdaQ80=";
+    };
+    date = "2026-11-16";
+  };
+  skill-rust = {
+    pname = "skill-rust";
+    version = "0e94a9e517cb2539bfd30694f5d785f610c27374";
+    src = fetchFromGitHub {
+      owner = "leonardomso";
+      repo = "rust-skills";
+      rev = "0e94a9e517cb2539bfd30694f5d785f610c27374";
+      fetchSubmodules = false;
+      sha256 = "sha256-9AFwv5+UG3fAd/ER846XdBJG1e2/LhPQXQLotlyEmok=";
+    };
+    date = "2026-11-26";
+  };
+  skill-secure-vibe = {
+    pname = "skill-secure-vibe";
+    version = "eaba88102d91df65a9aa6397e8507c315c018f5e";
+    src = fetchFromGitHub {
+      owner = "ShieldNet-360";
+      repo = "secure-vibe";
+      rev = "eaba88102d91df65a9aa6397e8507c315c018f5e";
+      fetchSubmodules = false;
+      sha256 = "sha256-kpOd/larAN+9WOU3rKX1GUS3XkeFNx8JaGhpUr+9wQ8=";
+    };
+    date = "2026-08-14";
+  };
   skill-swift-concurrency = {
     pname = "skill-swift-concurrency";
     version = "73194a07a3f1ae43bcd0a2c985a9c49c0a8d371f";
@@ -65,6 +280,18 @@
       sha256 = "sha256-wekCq3jnuoRfYIc3XyqNRkQREmjVKyVE2oxsh3F3/bQ=";
     };
     date = "2026-12-14";
+  };
+  skill-swift-security = {
+    pname = "skill-swift-security";
+    version = "09d30b9b657ff917bc6a59c82017e97b0537dea0";
+    src = fetchFromGitHub {
+      owner = "ivan-magda";
+      repo = "swift-security-skill";
+      rev = "09d30b9b657ff917bc6a59c82017e97b0537dea0";
+      fetchSubmodules = false;
+      sha256 = "sha256-DVo8YN+zPVTNrF0d7s3GxDi9TlvA+TZWJyjk7np0OGg=";
+    };
+    date = "2026-12-10";
   };
   skill-swift-testing = {
     pname = "skill-swift-testing";
@@ -89,6 +316,42 @@
       sha256 = "sha256-qeOVRxq0y5/bEUBtl4JoTBu6ARItmb+mZkN2aVvzrn0=";
     };
     date = "2026-12-14";
+  };
+  skill-terminal-cf = {
+    pname = "skill-terminal-cf";
+    version = "7e76370418c652bea0e656b351cdc1644b446fee";
+    src = fetchFromGitHub {
+      owner = "TerminalSkills";
+      repo = "skills";
+      rev = "7e76370418c652bea0e656b351cdc1644b446fee";
+      fetchSubmodules = false;
+      sha256 = "sha256-BoxfnN4UxhMT+0kfWvZO+5945+RUdkUjCSavODgv914=";
+    };
+    date = "2026-12-12";
+  };
+  skill-web-quality = {
+    pname = "skill-web-quality";
+    version = "afa8da942115f2961fdbfa80807ea0b232ff6c00";
+    src = fetchFromGitHub {
+      owner = "addyosmani";
+      repo = "web-quality-skills";
+      rev = "afa8da942115f2961fdbfa80807ea0b232ff6c00";
+      fetchSubmodules = false;
+      sha256 = "sha256-RW+30OFUYxNO/SqPJ/bmwAn965GOoxjeuKBMFBtESHE=";
+    };
+    date = "2026-08-24";
+  };
+  skill-wshobson = {
+    pname = "skill-wshobson";
+    version = "1f81e6c0ec110edb0886e731aefe325604aac4a7";
+    src = fetchFromGitHub {
+      owner = "wshobson";
+      repo = "agents";
+      rev = "1f81e6c0ec110edb0886e731aefe325604aac4a7";
+      fetchSubmodules = false;
+      sha256 = "sha256-LAZYxKSoIuEuXdCSX0STpvK7tF9fWELaG8K6ZIwKRaM=";
+    };
+    date = "2026-12-22";
   };
   skill-xcode-build-opt = {
     pname = "skill-xcode-build-opt";
