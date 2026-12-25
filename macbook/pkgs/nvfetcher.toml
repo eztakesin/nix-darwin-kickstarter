@@ -2,7 +2,7 @@
 # Never auto-updates on rebuild; update manually via `just update-skills`
 # and inspect `git diff pkgs/_sources/generated.json` before switching.
 
-# --- Existing Apple / Mobile / Compose skills (8 repos) ---
+# --- Apple / Mobile / Swift skills (7 repos) ---
 
 [skill-swift-testing]
 src.git = "https://github.com/AvdLee/Swift-Testing-Agent-Skill"
@@ -24,23 +24,19 @@ fetch.github = "AvdLee/SwiftUI-Agent-Skill"
 src.git = "https://github.com/AvdLee/Xcode-Build-Optimization-Agent-Skill"
 fetch.github = "AvdLee/Xcode-Build-Optimization-Agent-Skill"
 
-[skill-mobile-security]
-src.git = "https://github.com/harshdhamaniya/mobile-security-skill"
-fetch.github = "harshdhamaniya/mobile-security-skill"
-
-[skill-compose]
-src.git = "https://github.com/aldefy/compose-skill"
-fetch.github = "aldefy/compose-skill"
-
 [skill-app-store-review]
 src.git = "https://github.com/safaiyeh/app-store-review-skill"
 fetch.github = "safaiyeh/app-store-review-skill"
 
-# --- Mobile Development additions (2026-12-22 survey) ---
+[skill-swift-security]
+src.git = "https://github.com/ivan-magda/swift-security-skill"
+fetch.github = "ivan-magda/swift-security-skill"
 
-[skill-ecc-mobile]
-src.git = "https://github.com/ahmed3elshaer/everything-claude-code-mobile"
-fetch.github = "ahmed3elshaer/everything-claude-code-mobile"
+# --- Mobile Official & Platform Ecosystems (6 repos) ---
+
+[skill-android]
+src.git = "https://github.com/android/skills"
+fetch.github = "android/skills"
 
 [skill-expo]
 src.git = "https://github.com/expo/skills"
@@ -58,31 +54,31 @@ fetch.github = "RevenueCat/play-billing-skills"
 src.git = "https://github.com/CharlesWiltgen/Axiom"
 fetch.github = "CharlesWiltgen/Axiom"
 
-[skill-swift-security]
-src.git = "https://github.com/ivan-magda/swift-security-skill"
-fetch.github = "ivan-magda/swift-security-skill"
-
-[skill-android-agent]
-src.git = "https://github.com/piyushverma0/android-agent-skills"
-fetch.github = "piyushverma0/android-agent-skills"
-
 [skill-firebase]
 src.git = "https://github.com/firebase/agent-skills"
 fetch.github = "firebase/agent-skills"
 
-[skill-owasp-playbook]
-src.git = "https://github.com/OWASP/secure-agent-playbook"
-fetch.github = "OWASP/secure-agent-playbook"
+# --- Web, Frontend, Diagrams & Realtime (9 repos) ---
 
-[skill-secure-vibe]
-src.git = "https://github.com/ShieldNet-360/secure-vibe"
-fetch.github = "ShieldNet-360/secure-vibe"
+[skill-vercel-labs]
+src.git = "https://github.com/vercel-labs/agent-skills"
+fetch.github = "vercel-labs/agent-skills"
 
-# --- Web, Diagrams & Realtime ---
+[skill-modern-web]
+src.git = "https://github.com/GoogleChrome/modern-web-guidance"
+fetch.github = "GoogleChrome/modern-web-guidance"
 
 [skill-web-quality]
 src.git = "https://github.com/addyosmani/web-quality-skills"
 fetch.github = "addyosmani/web-quality-skills"
+
+[skill-vuejs]
+src.git = "https://github.com/vuejs-ai/skills"
+fetch.github = "vuejs-ai/skills"
+
+[skill-oklch]
+src.git = "https://github.com/jakubkrehel/oklch-skill"
+fetch.github = "jakubkrehel/oklch-skill"
 
 [skill-arch-diagram]
 src.git = "https://github.com/konraddzbik/architecture-diagram-skill"
@@ -92,21 +88,49 @@ fetch.github = "konraddzbik/architecture-diagram-skill"
 src.git = "https://github.com/Jeffallan/claude-skills"
 fetch.github = "Jeffallan/claude-skills"
 
-# --- Cloudflare Ecosystem ---
+[skill-resend]
+src.git = "https://github.com/resend/resend-skills"
+fetch.github = "resend/resend-skills"
+
+[skill-nestjs-official]
+src.git = "https://github.com/nestjs/agent-skills"
+fetch.github = "nestjs/agent-skills"
+
+# --- Cloudflare, Infra, Payments & Ops (8 repos) ---
 
 [skill-cloudflare]
 src.git = "https://github.com/cloudflare/skills"
 fetch.github = "cloudflare/skills"
 
-[skill-jezweb-cf]
-src.manual = "v1-final"
-fetch.github = "jezweb/claude-skills"
-
 [skill-terminal-cf]
 src.git = "https://github.com/TerminalSkills/skills"
 fetch.github = "TerminalSkills/skills"
 
-# --- Languages & Code Quality ---
+[skill-stripe]
+src.git = "https://github.com/stripe/ai"
+fetch.github = "stripe/ai"
+
+[skill-hookdeck]
+src.git = "https://github.com/hookdeck/webhook-skills"
+fetch.github = "hookdeck/webhook-skills"
+
+[skill-svix]
+src.git = "https://github.com/svix/ai"
+fetch.github = "svix/ai"
+
+[skill-hashicorp]
+src.git = "https://github.com/hashicorp/agent-skills"
+fetch.github = "hashicorp/agent-skills"
+
+[skill-devops-sec]
+src.git = "https://github.com/bagelhole/devops-security-agent-skills"
+fetch.github = "bagelhole/devops-security-agent-skills"
+
+[skill-claude-mods]
+src.git = "https://github.com/0xDarkMatter/claude-mods"
+fetch.github = "0xDarkMatter/claude-mods"
+
+# --- Languages, Code Quality & Office Docs (6 repos) ---
 
 [skill-rust]
 src.git = "https://github.com/leonardomso/rust-skills"
@@ -128,84 +152,24 @@ fetch.github = "samber/cc-skills-golang"
 src.git = "https://github.com/addyosmani/agent-skills"
 fetch.github = "addyosmani/agent-skills"
 
-[skill-corporate-naming]
-src.git = "https://github.com/SupratickDey/corporate-coding-skills"
-fetch.github = "SupratickDey/corporate-coding-skills"
-
-# --- Batch 2 additions (2026-12-24 survey, 19 new repos; 6 dropped topics omitted) ---
-
-[skill-claude-mods]
-src.git = "https://github.com/0xDarkMatter/claude-mods"
-fetch.github = "0xDarkMatter/claude-mods"
-
-[skill-agent-skills-std]
-src.git = "https://github.com/hoangnguyen0403/agent-skills-standard"
-fetch.github = "hoangnguyen0403/agent-skills-standard"
-
-[skill-stripe]
-src.git = "https://github.com/stripe/ai"
-fetch.github = "stripe/ai"
-
-[skill-hookdeck]
-src.git = "https://github.com/hookdeck/webhook-skills"
-fetch.github = "hookdeck/webhook-skills"
-
-[skill-vuejs]
-src.git = "https://github.com/vuejs-ai/skills"
-fetch.github = "vuejs-ai/skills"
-
-[skill-modern-web]
-src.git = "https://github.com/GoogleChrome/modern-web-guidance"
-fetch.github = "GoogleChrome/modern-web-guidance"
-
-[skill-oklch]
-src.git = "https://github.com/jakubkrehel/oklch-skill"
-fetch.github = "jakubkrehel/oklch-skill"
-
-[skill-design-system]
-src.git = "https://github.com/dylantarre/design-system-skills"
-fetch.github = "dylantarre/design-system-skills"
-
-[skill-email]
-src.git = "https://github.com/chunkydotdev/email-skills"
-fetch.github = "chunkydotdev/email-skills"
-
-[skill-hashicorp]
-src.git = "https://github.com/hashicorp/agent-skills"
-fetch.github = "hashicorp/agent-skills"
-
-[skill-devops-sec]
-src.git = "https://github.com/bagelhole/devops-security-agent-skills"
-fetch.github = "bagelhole/devops-security-agent-skills"
-
-[skill-rcgsheffield]
-src.git = "https://github.com/rcgsheffield/skills"
-fetch.github = "rcgsheffield/skills"
-
 [skill-anthropic]
 src.git = "https://github.com/anthropics/skills"
 fetch.github = "anthropics/skills"
 
-[skill-psenger]
-src.git = "https://github.com/psenger/ai-agent-skills"
-fetch.github = "psenger/ai-agent-skills"
+# --- Independent Security Audit, Supply Chain & AppSec (4 repos; C-tier suspended) ---
 
-[skill-latex-doc]
-src.git = "https://github.com/ndpvt-web/latex-document-skill"
-fetch.github = "ndpvt-web/latex-document-skill"
+[skill-owasp-playbook]
+src.git = "https://github.com/OWASP/secure-agent-playbook"
+fetch.github = "OWASP/secure-agent-playbook"
 
-[skill-terrylica]
-src.git = "https://github.com/terrylica/cc-skills"
-fetch.github = "terrylica/cc-skills"
+[skill-cf-sec-audit]
+src.git = "https://github.com/cloudflare/security-audit-skill"
+fetch.github = "cloudflare/security-audit-skill"
 
-[skill-oakoss]
-src.git = "https://github.com/oakoss/agent-skills"
-fetch.github = "oakoss/agent-skills"
+[skill-trailofbits]
+src.git = "https://github.com/trailofbits/skills"
+fetch.github = "trailofbits/skills"
 
-[skill-scaledock]
-src.git = "https://github.com/scaledockhq/scaledock-skills"
-fetch.github = "scaledockhq/scaledock-skills"
-
-[skill-svix]
-src.git = "https://github.com/svix/ai"
-fetch.github = "svix/ai"
+[skill-secops-kit]
+src.git = "https://github.com/AgentSecOps/SecOpsAgentKit"
+fetch.github = "AgentSecOps/SecOpsAgentKit"

