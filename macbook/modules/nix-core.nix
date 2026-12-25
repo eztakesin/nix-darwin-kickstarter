@@ -83,32 +83,38 @@
       options = lib.mkDefault "--delete-older-than 7d";
     };
 
-    # Linux builder VM — builds Linux systems and images (the NixOS laptop config and its installer ISO)
-    # from this Mac. Bootstrap in two steps (NixOS wiki "NixOS virtual machines on macOS"):
-    #   step 1 (done): defaults only, so the prebuilt builder image came from the binary cache;
-    #   step 2 (now, built by the step-1 builder): x86_64 emulation and a larger disk —
-    #     systems = [ "aarch64-linux" "x86_64-linux" ];
-    #     config = {
-    #       boot.binfmt.emulatedSystems = [ "x86_64-linux" ];
-    #       virtualisation = { diskSize = 100 * 1024; memorySize = 8 * 1024; cores = 6; };
-    #       nix.settings.sandbox = false;
-    #     };
+    # Linux builder VM — builds Linux systems and images from this Mac: the perp-pulse GCP VM image
+    # (aarch64-linux; its disk is written inside a VM, so the derivation requires the `kvm` feature),
+    # the NixOS laptop config and its installer ISO (x86_64-linux).
+    #
+    # Apple Virtualization.framework builder (pkgs.darwin.linux-builder-vz) instead of the QEMU one:
+    #   - nestedVirtualization boots the guest at EL2, so it has a real /dev/kvm and its own Nix offers
+    #     `kvm` (needs an M3 or newer and macOS 15+; this Mac: M5 Max, macOS 27). The QEMU builder has no
+    #     /dev/kvm: the guest refuses a `kvm` derivation (every NixOS disk image) even though the
+    #     machines line below lists the feature.
+    #   - x86_64-linux runs through Rosetta (the vz profile's default; Rosetta is installed here), which
+    #     replaces the QEMU binfmt emulation and the `sandbox = false` it needed.
+    #   - the guest boots at the first build and powers off after 10 idle minutes (vz.idleTimeout), so
+    #     its memory is only taken while it builds.
+    # Only host-side settings are changed (cores, memory, disk, nested virtualisation): the guest system
+    # stays exactly the one Hydra builds for darwin.linux-builder-vz (a release.nix job), so it comes
+    # from the binary cache and one `darwin-rebuild switch` is enough, no step 1 / step 2 bootstrap.
+    # Checked 2026-12-24 at this flake's nixpkgs (1e69be93): the guest toplevel .drv is the same with and
+    # without the config below; only the darwin-side create-builder changes. Guest settings (binfmt,
+    # nix.settings, packages) would change the guest, and then a Linux builder is needed to build the
+    # builder: add those only after this one runs.
     linux-builder = {
-      enable = false;
-      ephemeral = true;
+      enable = true;
+      package = pkgs.darwin.linux-builder-vz;
+      ephemeral = true; # the builder's store is wiped when the daemon restarts (reboot, rebuild)
       maxJobs = 4;
-      # Step 2: x86_64-linux (the laptop) through QEMU user emulation inside the VM, plus a larger disk and
-      # more RAM for the installer image, which embeds the whole system closure.
       systems = ["aarch64-linux" "x86_64-linux"];
       supportedFeatures = ["kvm" "benchmark" "big-parallel" "nixos-test"];
-      config = {
-        boot.binfmt.emulatedSystems = ["x86_64-linux"];
-        virtualisation = {
-          diskSize = lib.mkForce (100 * 1024); # the nix-builder profile sets 20 GiB at normal priority
-          memorySize = lib.mkForce (8 * 1024); # profile default: 3 GiB
-          cores = lib.mkForce 6;
-        };
-        nix.settings.sandbox = false;
+      config.virtualisation = {
+        cores = 8; # of 18; the rest stays with the Mac (trading agents, Xcode)
+        darwin-builder.memorySize = 16 * 1024; # MiB; taken only while the guest runs
+        darwin-builder.diskSize = 100 * 1024; # MiB; a sparse file, it grows with use
+        vz.nestedVirtualization = true;
       };
     };
   };
