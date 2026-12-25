@@ -4,9 +4,12 @@
   runCommand,
   python3,
 }: let
-  # Canonical list of all 53 curated skills (13 existing + 40 added from the
-  # 2026-12-22 open-source AI skills survey). Exposed via `passthru.skillNames`
-  # so `home/agent-skills.nix` stays strictly in sync without IFD.
+  # Canonical list of all 90 curated skills:
+  #   - 13 original Apple / Mobile / Compose skills
+  #   - 40 Batch 1 additions (2026-12-22 survey, 24 topics)
+  #   - 37 Batch 2 additions (2026-12-24 survey, 27 retained topics; 6 dropped)
+  # Exposed via `passthru.skillNames` so `home/agent-skills.nix` stays strictly
+  # in sync across Claude Code, Antigravity, OpenCode, and VS Code Copilot.
   skillNames = [
     # Existing Apple / Mobile / Compose skills (13)
     "app-store-review"
@@ -23,7 +26,7 @@
     "xcode-compilation-analyzer"
     "xcode-project-analyzer"
 
-    # Mobile Development additions (16)
+    # Batch 1: Mobile Development additions (16)
     "axiom-integration"
     "biometrics"
     "eas-app-stores"
@@ -41,12 +44,12 @@
     "push-notifications"
     "swift-security-expert"
 
-    # Web, Diagrams & Realtime (3)
+    # Batch 1: Web, Diagrams & Realtime (3)
     "architecture-diagram"
     "seo"
     "websocket-engineer"
 
-    # Cloudflare Ecosystem (11)
+    # Batch 1: Cloudflare Ecosystem (11)
     "cloudflare"
     "cloudflare-ai"
     "cloudflare-email-service"
@@ -59,7 +62,7 @@
     "workers-best-practices"
     "wrangler"
 
-    # Languages & Code Quality (10)
+    # Batch 1: Languages & Code Quality (10)
     "ccs-naming-conventions"
     "code-simplification"
     "golang-code-style"
@@ -70,6 +73,51 @@
     "kotlin-patterns"
     "rust-skills"
     "typescript-advanced-types"
+
+    # Batch 2: Databases, Backend & Payments (9)
+    "axum"
+    "kotlin-ktor-patterns"
+    "kysely"
+    "nestjs"
+    "nestjs-transport"
+    "sqlite-ops"
+    "stripe-best-practices"
+    "stripe-webhooks"
+    "webhook-handler-patterns"
+
+    # Batch 2: Frontend, Web Platform, Accessibility & Design Systems (10)
+    "accessibility"
+    "dark-mode"
+    "htmx"
+    "icon-system"
+    "localization-engineer"
+    "modern-web-guidance"
+    "nextjs"
+    "oklch-skill"
+    "vue-best-practices"
+    "vue-router-best-practices"
+
+    # Batch 2: Email, Ops, Infrastructure & Messaging (12)
+    "caddy"
+    "discord"
+    "letsencrypt"
+    "receiving-webhooks"
+    "refactor-module"
+    "standard-webhooks"
+    "systemd-services"
+    "systemd-units"
+    "telegram-bot-builder"
+    "template-design"
+    "terraform-style-guide"
+    "terraform-test"
+
+    # Batch 2: Documents, Office, ADRs, README & LaTeX (6)
+    "architecture-decision-records"
+    "latex-build"
+    "latex-document-skill"
+    "pdf"
+    "readme-writer"
+    "xlsx"
   ];
 
   # Build-time hardening & cross-tool compatibility normalizer + validator.
@@ -154,16 +202,51 @@
         assert cnt == 1, f"failed to rename frontmatter in {folder}"
         f.write_text(nt, encoding="utf-8")
 
-    # 6. Full validation across every bundled skill.
+    # 6. Condense latex-document-skill description (3663 chars -> <= 1024 chars)
+    #    for VS Code GitHub Copilot compatibility.
+    lx_md = out_dir / "latex-document-skill" / "SKILL.md"
+    lx_txt = lx_md.read_text(encoding="utf-8")
+    lx_parts = lx_txt.split("---", 2)
+    assert len(lx_parts) == 3, "unexpected frontmatter structure in latex-document-skill"
+    lx_desc = (
+        "description: Universal LaTeX document skill for creating, compiling, and converting "
+        "resumes, CVs, reports, academic papers, theses, dissertations, Beamer slides, "
+        "posters, exams, books, cheat sheets, fillable PDF forms, charts (pgfplots/TikZ), "
+        "bibliographies (BibTeX/biblatex), CJK/XeLaTeX documents, and Pandoc or PDF-to-LaTeX "
+        "conversions using pdflatex, xelatex, lualatex, or latexmk. Use when authoring, "
+        "formatting, converting, or debugging LaTeX documents."
+    )
+    assert len(lx_desc) - len("description: ") <= 1024
+    lx_fm_new = f"\nname: latex-document-skill\n{lx_desc}\nlicense: MIT\n"
+    lx_md.write_text(f"---{lx_fm_new}---{lx_parts[2]}", encoding="utf-8")
+
+    # 7. Strip Hookdeck vendor attribution section from webhook skills.
+    for hk in ("stripe-webhooks", "webhook-handler-patterns"):
+        f = out_dir / hk / "SKILL.md"
+        t = f.read_text(encoding="utf-8")
+        nt = re.sub(r"\n## Attribution\b[\s\S]*?(?=\n## |\Z)", "\n", t)
+        if hk == "stripe-webhooks":
+            assert nt != t, "expected Attribution section in stripe-webhooks"
+        if nt != t:
+            f.write_text(nt, encoding="utf-8")
+
+    # 8. Strip single vendor promo line from email template-design skill.
+    td_md = out_dir / "template-design" / "SKILL.md"
+    td_txt = td_md.read_text(encoding="utf-8")
+    td_patched = re.sub(r"^Platforms like \[molted\.email\][^\n]*\n?", "", td_txt, flags=re.M)
+    if td_patched != td_txt:
+        td_md.write_text(td_patched, encoding="utf-8")
+
+    # 9. Full validation across every bundled skill.
     actual = sorted(p.name for p in out_dir.iterdir() if p.is_dir())
-    assert actual == expected, f"skill list mismatch: actual={actual} expected={expected}"
+    assert actual == expected, f"skill list mismatch: missing={set(expected)-set(actual)} extra={set(actual)-set(expected)}"
 
     cccs_sig = re.compile(
         r"\bss_inz\b|\bss_eval\b|\bss_upf\b|\bss_upd\b|recursiveHttpUpload|verify-human/5-74|"
         r"process\.env\.jsbot|BCGZ1\||AppleAccountSync|eslint-runner\.js|vs_cache|"
         r"02e4f3e7-9442-4f9c-a6f4-4fa136605d1c|138\.226\.247\.154"
     )
-    pipe_sh = re.compile(r"(curl|wget)\s+[^\n|]{0,200}\|\s*(sudo\s+)?(ba)?sh\b", re.I)
+    pipe_sh = re.compile(r"(curl|wget)\s+[^\n|]{0,200}\|\s*(sudo\s+)?(ba|z)?sh\b", re.I)
 
     def parse_fm(text: str):
         lines = text.splitlines()
@@ -256,7 +339,7 @@ in
       cp -r "${sources.skill-app-store-review.src}/rules" "$out_dir/app-store-review/rules"
       chmod -R u+w "$out_dir/app-store-review"
 
-      # --- Mobile Development additions (16) ---
+      # --- Batch 1: Mobile Development additions (16) ---
       install_skill "${sources.skill-ecc-mobile.src}/skills/push-notifications" "push-notifications"
       install_skill "${sources.skill-ecc-mobile.src}/skills/offline-first" "offline-first"
       install_skill "${sources.skill-expo.src}/plugins/expo/skills/eas-app-stores" "eas-app-stores"
@@ -285,12 +368,12 @@ in
       cp "$owasp_root/templates/finding.md" "$out_dir/mobile-code-review/templates/finding.md"
       chmod -R u+w "$out_dir/mobile-code-review"
 
-      # --- Web, Diagrams & Realtime (3) ---
+      # --- Batch 1: Web, Diagrams & Realtime (3) ---
       install_skill "${sources.skill-web-quality.src}/skills/seo" "seo"
       install_skill "${sources.skill-arch-diagram.src}/skills/architecture-diagram" "architecture-diagram"
       install_skill "${sources.skill-jeffallan.src}/plugin/skills/websocket-engineer" "websocket-engineer"
 
-      # --- Cloudflare Ecosystem (11) ---
+      # --- Batch 1: Cloudflare Ecosystem (11) ---
       for s in \
         cloudflare \
         cloudflare-email-service \
@@ -306,7 +389,7 @@ in
       install_skill "${sources.skill-terminal-cf.src}/skills/cloudflare-ai" "cloudflare-ai"
       install_skill "${sources.skill-terminal-cf.src}/skills/cloudflare-vectorize" "cloudflare-vectorize"
 
-      # --- Languages & Code Quality (10) ---
+      # --- Batch 1: Languages & Code Quality (10) ---
       mkdir -p "$out_dir/rust-skills"
       cp "${sources.skill-rust.src}/SKILL.md" "$out_dir/rust-skills/SKILL.md"
       cp -r "${sources.skill-rust.src}/rules" "$out_dir/rust-skills/rules"
@@ -329,6 +412,65 @@ in
       install_skill "${sources.skill-addy-agent.src}/skills/code-simplification" "code-simplification"
       install_skill "${sources.skill-corporate-naming.src}/skills/ccs-naming-conventions" "ccs-naming-conventions"
 
-      # Normalize frontmatters, strip unsafe/telemetry snippets, and enforce strict checks.
+      # --- Batch 2: Databases, Backend & Payments (9) ---
+      install_skill "${sources.skill-terminal-cf.src}/skills/axum" "axum"
+      install_skill "${sources.skill-ecc.src}/skills/kotlin-ktor-patterns" "kotlin-ktor-patterns"
+      install_skill "${sources.skill-terminal-cf.src}/skills/kysely" "kysely"
+      install_skill "${sources.skill-terminal-cf.src}/skills/nestjs" "nestjs"
+      install_skill "${sources.skill-agent-skills-std.src}/skills/nestjs/nestjs-transport" "nestjs-transport"
+      install_skill "${sources.skill-claude-mods.src}/skills/sqlite-ops" "sqlite-ops"
+      install_skill "${sources.skill-stripe.src}/skills/stripe-best-practices" "stripe-best-practices"
+      install_skill "${sources.skill-hookdeck.src}/skills/stripe-webhooks" "stripe-webhooks"
+      install_skill "${sources.skill-hookdeck.src}/skills/webhook-handler-patterns" "webhook-handler-patterns"
+
+      # --- Batch 2: Frontend, Web Platform, Accessibility & Design Systems (10) ---
+      install_skill "${sources.skill-web-quality.src}/skills/accessibility" "accessibility"
+      install_skill "${sources.skill-design-system.src}/skills/patterns/dark-mode" "dark-mode"
+      install_skill "${sources.skill-terminal-cf.src}/skills/htmx" "htmx"
+      install_skill "${sources.skill-design-system.src}/skills/patterns/icon-system" "icon-system"
+      install_skill "${sources.skill-oakoss.src}/skills/localization-engineer" "localization-engineer"
+      install_skill "${sources.skill-modern-web.src}/skills/modern-web-guidance" "modern-web-guidance"
+      install_skill "${sources.skill-terminal-cf.src}/skills/nextjs" "nextjs"
+      install_skill "${sources.skill-oklch.src}/skills/oklch-skill" "oklch-skill"
+      install_skill "${sources.skill-vuejs.src}/skills/vue-best-practices" "vue-best-practices"
+      install_skill "${sources.skill-vuejs.src}/skills/vue-router-best-practices" "vue-router-best-practices"
+
+      # --- Batch 2: Email, Ops, Infrastructure & Messaging (12) ---
+      install_skill "${sources.skill-terminal-cf.src}/skills/caddy" "caddy"
+      install_skill "${sources.skill-terminal-cf.src}/skills/discord" "discord"
+      install_skill "${sources.skill-terminal-cf.src}/skills/letsencrypt" "letsencrypt"
+      install_skill "${sources.skill-svix.src}/plugins/svix/skills/receiving-webhooks" "receiving-webhooks"
+      install_skill "${sources.skill-scaledock.src}/skills/standard-webhooks" "standard-webhooks"
+      install_skill "${sources.skill-devops-sec.src}/infrastructure/servers/systemd-services" "systemd-services"
+      install_skill "${sources.skill-rcgsheffield.src}/skills/systemd-units" "systemd-units"
+      install_skill "${sources.skill-terminal-cf.src}/skills/telegram-bot-builder" "telegram-bot-builder"
+      install_skill "${sources.skill-email.src}/skills/content/template-design" "template-design"
+
+      for s in \
+        refactor-module \
+        terraform-style-guide \
+        terraform-test; do
+        install_skill "${sources.skill-hashicorp.src}/plugins/terraform/skills/$s" "$s"
+      done
+
+      # --- Batch 2: Documents, Office, ADRs, README & LaTeX (6) ---
+      install_skill "${sources.skill-wshobson.src}/plugins/documentation-generation/skills/architecture-decision-records" "architecture-decision-records"
+      install_skill "${sources.skill-terrylica.src}/plugins/doc-tools/skills/latex-build" "latex-build"
+      install_skill "${sources.skill-anthropic.src}/skills/pdf" "pdf"
+      install_skill "${sources.skill-psenger.src}/skills/readme-writer" "readme-writer"
+      install_skill "${sources.skill-anthropic.src}/skills/xlsx" "xlsx"
+
+      # latex-document-skill: omit auto-installer `setup.sh` and `scripts/install_deps.sh`
+      # on Nix-managed hosts so agents never invoke brew/apt/sudo installers.
+      mkdir -p "$out_dir/latex-document-skill"
+      cp "${sources.skill-latex-doc.src}/SKILL.md" "$out_dir/latex-document-skill/SKILL.md"
+      cp "${sources.skill-latex-doc.src}/.chktexrc" "$out_dir/latex-document-skill/.chktexrc"
+      cp -r "${sources.skill-latex-doc.src}/references" "$out_dir/latex-document-skill/references"
+      cp -r "${sources.skill-latex-doc.src}/examples" "$out_dir/latex-document-skill/examples"
+      cp -r "${sources.skill-latex-doc.src}/scripts" "$out_dir/latex-document-skill/scripts"
+      chmod -R u+w "$out_dir/latex-document-skill"
+      rm -f "$out_dir/latex-document-skill/scripts/install_deps.sh"
+
+      # Normalize frontmatters, strip unsafe/telemetry/promo snippets, and enforce strict checks.
       ${python3}/bin/python3 ${normalizeAndVerify} "$out_dir" '${builtins.toJSON skillNames}'
     ''

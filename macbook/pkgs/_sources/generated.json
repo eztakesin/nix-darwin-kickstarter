@@ -20,6 +20,27 @@
         },
         "version": "702dac3bb2282d8c88c003acb15070e21331cd08"
     },
+    "skill-agent-skills-std": {
+        "cargoLock": null,
+        "date": "2026-12-25",
+        "extract": null,
+        "name": "skill-agent-skills-std",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "hoangnguyen0403",
+            "repo": "agent-skills-standard",
+            "rev": "9dcd30a347563b11e90b30dd2bf94cdb06cc4997",
+            "sha256": "sha256-D8FnIP53iLbF50YHWqLzIbI0TSAm0Mw1+nwBqR0zprM=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "9dcd30a347563b11e90b30dd2bf94cdb06cc4997"
+    },
     "skill-android-agent": {
         "cargoLock": null,
         "date": "2026-04-27",
@@ -40,6 +61,27 @@
             "type": "github"
         },
         "version": "bb5b81ed474a40e5aad0d8a1115044af963a0ea9"
+    },
+    "skill-anthropic": {
+        "cargoLock": null,
+        "date": "2026-12-22",
+        "extract": null,
+        "name": "skill-anthropic",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "anthropics",
+            "repo": "skills",
+            "rev": "719bc4d770751e89b8937629f83a2f87bcdef070",
+            "sha256": "sha256-xpSuQcB2C81rJ4PZmTVooP7ZImtxVAbYtRzOsiNC2/I=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "719bc4d770751e89b8937629f83a2f87bcdef070"
     },
     "skill-app-store-review": {
         "cargoLock": null,
@@ -85,7 +127,7 @@
     },
     "skill-axiom": {
         "cargoLock": null,
-        "date": "2026-12-17",
+        "date": "2026-12-24",
         "extract": null,
         "name": "skill-axiom",
         "passthru": null,
@@ -97,12 +139,33 @@
             "name": null,
             "owner": "CharlesWiltgen",
             "repo": "Axiom",
-            "rev": "03db10319167698f3f662df8dd481c71d2001797",
-            "sha256": "sha256-m6uW7v0y6DnqOt3p4dE+Ln67RcnZAEX6ph8ldxb/LOY=",
+            "rev": "1df6cbc70a7a67e759e20390ab1730efce938a96",
+            "sha256": "sha256-EFh4zZe9hb7kOFgsvgkrx+73SOJFfcolhw5RAXeHhpw=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "03db10319167698f3f662df8dd481c71d2001797"
+        "version": "1df6cbc70a7a67e759e20390ab1730efce938a96"
+    },
+    "skill-claude-mods": {
+        "cargoLock": null,
+        "date": "2026-12-23",
+        "extract": null,
+        "name": "skill-claude-mods",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "0xDarkMatter",
+            "repo": "claude-mods",
+            "rev": "d15079fc3345d228f916de98cd7b9e1be68ce5f9",
+            "sha256": "sha256-JA/Ja8GDgPEGi+5dpDSakH9ZqlJ4nCHgVWSN6SHjW0Q=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "d15079fc3345d228f916de98cd7b9e1be68ce5f9"
     },
     "skill-cloudflare": {
         "cargoLock": null,
@@ -188,6 +251,48 @@
         },
         "version": "7da061c3080ef5840a724ec5c46385ef40d959ed"
     },
+    "skill-design-system": {
+        "cargoLock": null,
+        "date": "2025-12-30",
+        "extract": null,
+        "name": "skill-design-system",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "dylantarre",
+            "repo": "design-system-skills",
+            "rev": "45bddad0fb1e3a0c3a05781324621d78bdacd3bc",
+            "sha256": "sha256-abSpYBaCgbIZO4/WccGTIaQ8AnabcUBL3cCLXisPg2Y=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "45bddad0fb1e3a0c3a05781324621d78bdacd3bc"
+    },
+    "skill-devops-sec": {
+        "cargoLock": null,
+        "date": "2026-05-22",
+        "extract": null,
+        "name": "skill-devops-sec",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "bagelhole",
+            "repo": "devops-security-agent-skills",
+            "rev": "0365f57a079b1332f95cf26e31dd2d5332a8399f",
+            "sha256": "sha256-Ax/UQUlSoUO+hhNtPUfOVSylzmHcm9O2yum5YVM7S7w=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "0365f57a079b1332f95cf26e31dd2d5332a8399f"
+    },
     "skill-ecc": {
         "cargoLock": null,
         "date": "2026-12-23",
@@ -202,12 +307,12 @@
             "name": null,
             "owner": "affaan-m",
             "repo": "ECC",
-            "rev": "c2b761e6b59a08233e5fb8292a9ddd4cf64cbba2",
-            "sha256": "sha256-Sa6f358VG4m+fX2R8ZT77Qxs3scV6n47X56XgaeqtOQ=",
+            "rev": "88e768f5966094ce7ee163d205ce61c0a566ae31",
+            "sha256": "sha256-+4mGuWXyB/ocV7lgtMDs14Y68GpBLfpmu6n753W/eAU=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "c2b761e6b59a08233e5fb8292a9ddd4cf64cbba2"
+        "version": "88e768f5966094ce7ee163d205ce61c0a566ae31"
     },
     "skill-ecc-mobile": {
         "cargoLock": null,
@@ -229,6 +334,27 @@
             "type": "github"
         },
         "version": "d94b24037d719bf64794cd385e99fa775a8de428"
+    },
+    "skill-email": {
+        "cargoLock": null,
+        "date": "2026-12-18",
+        "extract": null,
+        "name": "skill-email",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "chunkydotdev",
+            "repo": "email-skills",
+            "rev": "54f32bde4ab1b2096727145ff2c6b69c89999896",
+            "sha256": "sha256-IwwYKOWkrs85W+IWEfjBJd8fRYQQfc3BIk4W3t8uZZ0=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "54f32bde4ab1b2096727145ff2c6b69c89999896"
     },
     "skill-expo": {
         "cargoLock": null,
@@ -253,7 +379,7 @@
     },
     "skill-firebase": {
         "cargoLock": null,
-        "date": "2026-12-17",
+        "date": "2026-12-24",
         "extract": null,
         "name": "skill-firebase",
         "passthru": null,
@@ -265,12 +391,12 @@
             "name": null,
             "owner": "firebase",
             "repo": "agent-skills",
-            "rev": "6bacac67107360520b53232f54c1cd44e373a813",
-            "sha256": "sha256-YDkaXbF+5cic+hlBodjVRiNpvP/UxaAwOzLAajjGqRU=",
+            "rev": "0cda37b501bfe644b95e821bbf872de4f6efe820",
+            "sha256": "sha256-ZHd3asK2aySVtFSP/scBB+eWv9Us6A6QlYb8BMUxRMI=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "6bacac67107360520b53232f54c1cd44e373a813"
+        "version": "0cda37b501bfe644b95e821bbf872de4f6efe820"
     },
     "skill-golang": {
         "cargoLock": null,
@@ -292,6 +418,48 @@
             "type": "github"
         },
         "version": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf"
+    },
+    "skill-hashicorp": {
+        "cargoLock": null,
+        "date": "2026-11-03",
+        "extract": null,
+        "name": "skill-hashicorp",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "hashicorp",
+            "repo": "agent-skills",
+            "rev": "5e30fa5c867ba6777c37e4206babfd08049c396f",
+            "sha256": "sha256-xypoVCxhxgQdoUcy7HyD27r80JZsMqJOfrKhDizT+/k=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "5e30fa5c867ba6777c37e4206babfd08049c396f"
+    },
+    "skill-hookdeck": {
+        "cargoLock": null,
+        "date": "2026-12-18",
+        "extract": null,
+        "name": "skill-hookdeck",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "hookdeck",
+            "repo": "webhook-skills",
+            "rev": "fcd2543bbb3efe7f7db04e6f65bc5ad64db8fe27",
+            "sha256": "sha256-g2gNt3pX4a2qtFOLJGcJZT5pXfQlLDKTqSyy1tGg7jI=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "fcd2543bbb3efe7f7db04e6f65bc5ad64db8fe27"
     },
     "skill-jeffallan": {
         "cargoLock": null,
@@ -335,6 +503,27 @@
         },
         "version": "v1-final"
     },
+    "skill-latex-doc": {
+        "cargoLock": null,
+        "date": "2026-12-24",
+        "extract": null,
+        "name": "skill-latex-doc",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "ndpvt-web",
+            "repo": "latex-document-skill",
+            "rev": "45f257479749c75f3ad02b8d192dad2924d5b471",
+            "sha256": "sha256-GAfXziRVZDNobxj9qZY9uCyQIdEk15bnWRvXHAZOJLc=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "45f257479749c75f3ad02b8d192dad2924d5b471"
+    },
     "skill-mobile-security": {
         "cargoLock": null,
         "date": "2026-10-09",
@@ -355,6 +544,69 @@
             "type": "github"
         },
         "version": "9edac3bd0a8a337cfc8b77fc42e046b7961b1390"
+    },
+    "skill-modern-web": {
+        "cargoLock": null,
+        "date": "2026-12-14",
+        "extract": null,
+        "name": "skill-modern-web",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "GoogleChrome",
+            "repo": "modern-web-guidance",
+            "rev": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+            "sha256": "sha256-lod8M7V4xZWiIxeiVGNwwAFh0QfYDr2OIhxNp9T9eRQ=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0"
+    },
+    "skill-oakoss": {
+        "cargoLock": null,
+        "date": "2026-08-17",
+        "extract": null,
+        "name": "skill-oakoss",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "oakoss",
+            "repo": "agent-skills",
+            "rev": "85e3a3919d9e0ec7f7302a5143ec4b3e66f5f6ad",
+            "sha256": "sha256-g2eeyzTWlnaDx+LQLI2lew2RzdPmhPKEboNbvt4tEMs=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "85e3a3919d9e0ec7f7302a5143ec4b3e66f5f6ad"
+    },
+    "skill-oklch": {
+        "cargoLock": null,
+        "date": "2026-12-10",
+        "extract": null,
+        "name": "skill-oklch",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "jakubkrehel",
+            "repo": "oklch-skill",
+            "rev": "50eae510b2f7dfd112d549a6159ba3bfbb038c37",
+            "sha256": "sha256-f2AjHGU5gROCVgJBH/e8cipMB+FRMNcQArxAjL0e/J0=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "50eae510b2f7dfd112d549a6159ba3bfbb038c37"
     },
     "skill-owasp-playbook": {
         "cargoLock": null,
@@ -398,9 +650,30 @@
         },
         "version": "c3d25b8f19ed34a1d96e299222d349bd8521bb88"
     },
+    "skill-psenger": {
+        "cargoLock": null,
+        "date": "2026-05-24",
+        "extract": null,
+        "name": "skill-psenger",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "psenger",
+            "repo": "ai-agent-skills",
+            "rev": "96716a643138665b4e335f836fb661f126944644",
+            "sha256": "sha256-st0XXiYfq13kbBMsKOc2O4581mAJ4/+eYSW5+U0uIgI=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "96716a643138665b4e335f836fb661f126944644"
+    },
     "skill-qa": {
         "cargoLock": null,
-        "date": "2026-11-16",
+        "date": "2026-12-24",
         "extract": null,
         "name": "skill-qa",
         "passthru": null,
@@ -412,12 +685,33 @@
             "name": null,
             "owner": "petrkindlmann",
             "repo": "qa-skills",
-            "rev": "5087a3461d49da76b1e794d9b0bfbd23f38dc75b",
-            "sha256": "sha256-0KsrzoGR884RRz+wEmK3sqg9YdD6yUEwkuG0+cdaQ80=",
+            "rev": "8dc687df5fe2507a76600999e46a823b2198fcc7",
+            "sha256": "sha256-StI9JgwBF9TGW1Fbh1mpO7NKIVE0U/vq7UmDHkfW+F8=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "5087a3461d49da76b1e794d9b0bfbd23f38dc75b"
+        "version": "8dc687df5fe2507a76600999e46a823b2198fcc7"
+    },
+    "skill-rcgsheffield": {
+        "cargoLock": null,
+        "date": "2026-12-02",
+        "extract": null,
+        "name": "skill-rcgsheffield",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "rcgsheffield",
+            "repo": "skills",
+            "rev": "82b992cebfd75f2d07b99daad2da5779c72ea7b3",
+            "sha256": "sha256-NLZk9ioRyieOFfYJR9aIKnvdawqs6iZmDOnS/ZJI5Sc=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "82b992cebfd75f2d07b99daad2da5779c72ea7b3"
     },
     "skill-rust": {
         "cargoLock": null,
@@ -440,6 +734,27 @@
         },
         "version": "0e94a9e517cb2539bfd30694f5d785f610c27374"
     },
+    "skill-scaledock": {
+        "cargoLock": null,
+        "date": "2026-12-15",
+        "extract": null,
+        "name": "skill-scaledock",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "scaledockhq",
+            "repo": "scaledock-skills",
+            "rev": "c19e46b24b84991a3a1100e353a31167d9646d1f",
+            "sha256": "sha256-jAd93udbStxygD0vEK2Qzdbapyx5a1h5aTq1HrlcDcY=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "c19e46b24b84991a3a1100e353a31167d9646d1f"
+    },
     "skill-secure-vibe": {
         "cargoLock": null,
         "date": "2026-08-14",
@@ -460,6 +775,48 @@
             "type": "github"
         },
         "version": "eaba88102d91df65a9aa6397e8507c315c018f5e"
+    },
+    "skill-stripe": {
+        "cargoLock": null,
+        "date": "2026-12-24",
+        "extract": null,
+        "name": "skill-stripe",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "stripe",
+            "repo": "ai",
+            "rev": "335fe82ee80360ef58431ed621446dcc5ecad105",
+            "sha256": "sha256-43g4j+9bvFhvfeDUwOhJlm3QMuJjE5ubr9m8clpf/JQ=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "335fe82ee80360ef58431ed621446dcc5ecad105"
+    },
+    "skill-svix": {
+        "cargoLock": null,
+        "date": "2026-12-16",
+        "extract": null,
+        "name": "skill-svix",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "svix",
+            "repo": "ai",
+            "rev": "d98c1a1c51a5caeb17ac2e3695e9747de19c2a9a",
+            "sha256": "sha256-h1akgB4Gl+CIAIfdXA/yJtJSpN9PBr6FlF7xHUNQBnw=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "d98c1a1c51a5caeb17ac2e3695e9747de19c2a9a"
     },
     "skill-swift-concurrency": {
         "cargoLock": null,
@@ -566,6 +923,48 @@
         },
         "version": "7e76370418c652bea0e656b351cdc1644b446fee"
     },
+    "skill-terrylica": {
+        "cargoLock": null,
+        "date": "2026-12-23",
+        "extract": null,
+        "name": "skill-terrylica",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "terrylica",
+            "repo": "cc-skills",
+            "rev": "a7c947228c49abfe2b41afa2fa1508cdd5ea9bfb",
+            "sha256": "sha256-FyDAyO7OT6ZGeIsFceOlTzU9vzqbk1bNt8Ai2Ud9cDY=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "a7c947228c49abfe2b41afa2fa1508cdd5ea9bfb"
+    },
+    "skill-vuejs": {
+        "cargoLock": null,
+        "date": "2026-10-23",
+        "extract": null,
+        "name": "skill-vuejs",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "vuejs-ai",
+            "repo": "skills",
+            "rev": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+            "sha256": "sha256-TzNoLpilIbtsgrIykbAdhIMf+0Nb3JJK5WASVcTLojw=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78"
+    },
     "skill-web-quality": {
         "cargoLock": null,
         "date": "2026-08-24",
@@ -589,7 +988,7 @@
     },
     "skill-wshobson": {
         "cargoLock": null,
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "extract": null,
         "name": "skill-wshobson",
         "passthru": null,
@@ -601,12 +1000,12 @@
             "name": null,
             "owner": "wshobson",
             "repo": "agents",
-            "rev": "1f81e6c0ec110edb0886e731aefe325604aac4a7",
-            "sha256": "sha256-LAZYxKSoIuEuXdCSX0STpvK7tF9fWELaG8K6ZIwKRaM=",
+            "rev": "a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5",
+            "sha256": "sha256-mCzLmQ7fUoODe7v2neNgd6rt/epwWB+OeVwVG0jDryc=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "1f81e6c0ec110edb0886e731aefe325604aac4a7"
+        "version": "a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5"
     },
     "skill-xcode-build-opt": {
         "cargoLock": null,

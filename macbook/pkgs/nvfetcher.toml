@@ -131,3 +131,81 @@ fetch.github = "addyosmani/agent-skills"
 [skill-corporate-naming]
 src.git = "https://github.com/SupratickDey/corporate-coding-skills"
 fetch.github = "SupratickDey/corporate-coding-skills"
+
+# --- Batch 2 additions (2026-12-24 survey, 19 new repos; 6 dropped topics omitted) ---
+
+[skill-claude-mods]
+src.git = "https://github.com/0xDarkMatter/claude-mods"
+fetch.github = "0xDarkMatter/claude-mods"
+
+[skill-agent-skills-std]
+src.git = "https://github.com/hoangnguyen0403/agent-skills-standard"
+fetch.github = "hoangnguyen0403/agent-skills-standard"
+
+[skill-stripe]
+src.git = "https://github.com/stripe/ai"
+fetch.github = "stripe/ai"
+
+[skill-hookdeck]
+src.git = "https://github.com/hookdeck/webhook-skills"
+fetch.github = "hookdeck/webhook-skills"
+
+[skill-vuejs]
+src.git = "https://github.com/vuejs-ai/skills"
+fetch.github = "vuejs-ai/skills"
+
+[skill-modern-web]
+src.git = "https://github.com/GoogleChrome/modern-web-guidance"
+fetch.github = "GoogleChrome/modern-web-guidance"
+
+[skill-oklch]
+src.git = "https://github.com/jakubkrehel/oklch-skill"
+fetch.github = "jakubkrehel/oklch-skill"
+
+[skill-design-system]
+src.git = "https://github.com/dylantarre/design-system-skills"
+fetch.github = "dylantarre/design-system-skills"
+
+[skill-email]
+src.git = "https://github.com/chunkydotdev/email-skills"
+fetch.github = "chunkydotdev/email-skills"
+
+[skill-hashicorp]
+src.git = "https://github.com/hashicorp/agent-skills"
+fetch.github = "hashicorp/agent-skills"
+
+[skill-devops-sec]
+src.git = "https://github.com/bagelhole/devops-security-agent-skills"
+fetch.github = "bagelhole/devops-security-agent-skills"
+
+[skill-rcgsheffield]
+src.git = "https://github.com/rcgsheffield/skills"
+fetch.github = "rcgsheffield/skills"
+
+[skill-anthropic]
+src.git = "https://github.com/anthropics/skills"
+fetch.github = "anthropics/skills"
+
+[skill-psenger]
+src.git = "https://github.com/psenger/ai-agent-skills"
+fetch.github = "psenger/ai-agent-skills"
+
+[skill-latex-doc]
+src.git = "https://github.com/ndpvt-web/latex-document-skill"
+fetch.github = "ndpvt-web/latex-document-skill"
+
+[skill-terrylica]
+src.git = "https://github.com/terrylica/cc-skills"
+fetch.github = "terrylica/cc-skills"
+
+[skill-oakoss]
+src.git = "https://github.com/oakoss/agent-skills"
+fetch.github = "oakoss/agent-skills"
+
+[skill-scaledock]
+src.git = "https://github.com/scaledockhq/scaledock-skills"
+fetch.github = "scaledockhq/scaledock-skills"
+
+[skill-svix]
+src.git = "https://github.com/svix/ai"
+fetch.github = "svix/ai"
