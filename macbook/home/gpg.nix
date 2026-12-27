@@ -66,9 +66,8 @@
   # ~/.gnupg/gpg-agent.conf — written manually because services.gpg-agent
   # in home-manager is Linux/launchd-flavored; writing the file is portable.
   #
-  # Security rule: NEVER add disk-based software SSH keys to `~/.gnupg/sshcontrol`.
-  # Keep gpg-agent SSH support strictly for YubiKey OpenPGP card keys (with
-  # physical touch policy set to `on` or `fixed` via `ykman openpgp keys set-touch`).
+  # SSH now uses YubiKey FIDO2 keys directly (home/ssh.nix), so gpg-agent is
+  # scoped strictly to OpenPGP signing and encryption (no enable-ssh-support).
   #
   # After `darwin-rebuild switch`, reload the agent with:
   #   gpgconf --kill gpg-agent
@@ -87,33 +86,20 @@
     # and per-key `Touch policy: On/Fixed` enabled on the YubiKey itself.
     default-cache-ttl 60
     max-cache-ttl 300
-    default-cache-ttl-ssh 60
-    max-cache-ttl-ssh 300
 
     # Native macOS pinentry GUI. Pulled from the Nix store.
     pinentry-program ${pkgs.pinentry_mac}/Applications/pinentry-mac.app/Contents/MacOS/pinentry-mac
-
-    # Expose the YubiKey authentication subkey as an SSH key.
-    # `ssh-add -L` should list it once the card is plugged in.
-    enable-ssh-support
   '';
 
   # `pinentry_mac` moved to `environment.systemPackages` (modules/apps.nix) so
   # `/Applications/Nix Apps/pinentry-mac.app` is root-owned and read-only (Layer 2);
   # `gpg-agent.conf` above references the immutable `/nix/store` binary directly.
 
-  # Wire up the SSH agent socket so ssh/git automatically use gpg-agent.
-  # Also export GPG_TTY so pinentry knows where to draw the TTY prompt
-  # (useful when pinentry-mac is unavailable, e.g. over plain SSH).
-  #
-  # `gpgconf --launch` eagerly starts gpg-agent so the SSH socket exists
-  # immediately (otherwise it's lazy-spawned on first connection).
-  # `updatestartuptty` tells the running agent that the current tty is
-  # where pinentry-curses should render if pinentry-mac is unavailable
-  # (e.g. inside tmux or over SSH).
+  # Export GPG_TTY and ensure gpg-agent knows the current tty so pinentry-curses
+  # can render over plain SSH if pinentry-mac is unavailable. Do NOT export
+  # SSH_AUTH_SOCK to gpg-agent (SSH uses FIDO2 keys directly).
   programs.fish.interactiveShellInit = lib.mkAfter ''
     set -gx GPG_TTY (tty)
-    set -gx SSH_AUTH_SOCK (${pkgs.gnupg}/bin/gpgconf --list-dirs agent-ssh-socket)
     ${pkgs.gnupg}/bin/gpgconf --launch gpg-agent
     ${pkgs.gnupg}/bin/gpg-connect-agent updatestartuptty /bye >/dev/null
   '';

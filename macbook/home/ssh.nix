@@ -39,7 +39,10 @@
 
       "tokyo" = {
         User = "root";
-        IdentityFile = "~/.ssh/id_ed25519_sk";
+        IdentityFile = [
+          "~/.ssh/id_ed25519_sk_second"
+          "~/.ssh/id_ed25519_sk"
+        ];
         IdentitiesOnly = true;
         ServerAliveInterval = 4;
         ServerAliveCountMax = 30;
@@ -94,7 +97,10 @@
 
       "us" = {
         User = "root";
-        IdentityFile = "~/.ssh/id_ed25519_sk";
+        IdentityFile = [
+          "~/.ssh/id_ed25519_sk_second"
+          "~/.ssh/id_ed25519_sk"
+        ];
         IdentitiesOnly = true;
         ServerAliveInterval = 4;
         ServerAliveCountMax = 30;
@@ -102,7 +108,10 @@
 
       "de" = {
         User = "root";
-        IdentityFile = "~/.ssh/id_ed25519_sk";
+        IdentityFile = [
+          "~/.ssh/id_ed25519_sk_second"
+          "~/.ssh/id_ed25519_sk"
+        ];
         IdentitiesOnly = true;
         ServerAliveInterval = 4;
         ServerAliveCountMax = 30;
@@ -113,13 +122,14 @@
         SetEnv = {TERM = "xterm-256color";};
       };
 
-      # wa: 走 GPG 的 YubiKey 认证子钥 (gpg-agent 提供, 见 gpg.nix), 不用 FIDO2。
-      # IdentityFile 指向 *公钥* —— 私钥在卡里, ssh 拿这个公钥去 agent 里挑钥匙;
-      # IdentitiesOnly 避免 agent 先递其他钥匙撞 MaxAuthTries。
-      # 公钥由 `ssh-add -L | grep cardno > ~/.ssh/yubikey.pub` 生成。
+      # wa: 改走两把 YubiKey 的 FIDO2 钥匙（第二把优先，第一把备用），
+      # 不再使用 gpg-agent 的 SSH 支持。
       "wa" = {
         User = "root";
-        IdentityFile = "~/.ssh/yubikey.pub";
+        IdentityFile = [
+          "~/.ssh/id_ed25519_sk_second"
+          "~/.ssh/id_ed25519_sk"
+        ];
         IdentitiesOnly = true;
         ServerAliveInterval = 4;
         ServerAliveCountMax = 30;
