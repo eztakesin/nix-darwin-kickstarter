@@ -44,17 +44,20 @@ in {
     keys:
       # daily: age identity on the YubiKey PIV slot (card + PIN + touch)
       - &macbook-yk age1yubikey1qgme5xh9h60f08psmuxrr5wlj6uehwypyhq6sntwywsqehkv4m2gyk8twm9
+      # the second YubiKey, same PIN and touch policy (age1tag1: age-plugin-yubikey 0.6+)
+      - &second-yk age1tag1qv0r483hukc7ceus0xhlzhlxmy6434wusmqlp6wfdd3hqhsz4q64xx4rul6
       # disaster recovery: software age key; the secret half exists on paper only
       - &paper age15gty9fgkvwadz0rv48jhprn2nxskymfljjywkchte5zdnf3wz5ysrqlauk
 
     creation_rules:
       - path_regex: .*\.yaml$
         key_groups:
-          # single key_group = any-of (either key decrypts alone).
+          # single key_group = any-of (any one key decrypts alone).
           # Never split into two groups: that becomes an all-of
           # threshold — an inverted single point of failure.
           - age:
               - *macbook-yk
+              - *second-yk
               - *paper
   '';
 }

@@ -8,13 +8,7 @@
       email = "qwquq@proton.me";
     };
 
-    # Second YubiKey, on-card generated for work identity.
-    # TODO: fill in after running `gpg --card-edit` → admin → generate
-    # on the work YubiKey, then `gpg -K` to read off the new fingerprint.
-    work = {
-      fingerprint = "0000000000000000000000000000000000000000";
-      name = "TODO-work-name";
-      email = "TODO@work.example";
-    };
+    # Any other identity of this machine is local and stays out of this public
+    # repository: see the include of git-local.inc in home/git.nix.
   };
 }

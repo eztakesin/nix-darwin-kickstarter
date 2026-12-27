@@ -120,7 +120,10 @@
 
   # Quick file encrypt/decrypt helpers, fish port of drduh's bash functions.
   # The recipient is hardcoded to your own fingerprint at build time, so the
-  # functions Just Work without needing $KEYID in the environment.
+  # functions Just Work without needing $KEYID in the environment. When this
+  # machine has a second identity (~/Workspace/.gitconfig, in no repository),
+  # its key opens the file as well; the file does not tell whose key that is.
+  # Your own key comes last because gpg tries the last one first: one touch.
   programs.fish.functions = {
     secret = {
       description = "Encrypt a file for yourself with gpg, write <file>.<ts>.enc";
@@ -135,7 +138,8 @@
             return 1
         end
         set -l out "$in".(date +%s).enc
-        gpg --encrypt --armor --output $out -r ${my.gpg.personal.fingerprint} -- $in
+        set -l second --hidden-recipient=(git config --file ~/Workspace/.gitconfig user.signingKey 2>/dev/null)
+        gpg --encrypt --armor --output $out $second -r ${my.gpg.personal.fingerprint} -- $in
         and echo "$in -> $out"
       '';
     };
