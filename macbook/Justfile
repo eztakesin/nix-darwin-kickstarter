@@ -1,66 +1,57 @@
-# just is a command runner, Justfile is very similar to Makefile, but simpler.
+# Workstation-local command recipes inside macbook/.
 
-# TODO update hostname here!
-hostname := "macbook"
+flakeTarget := env("FLAKE_TARGET", "cobalt-darwin")
+systemProfile := "/nix/var/nix/profiles/system"
+gcRetention := "7d"
 
-# List all the just commands
+[private]
 default:
   @just --list
 
-############################################################################
-#
-#  nix related commands
-#
-############################################################################
+# Build the selected darwinConfiguration without switching.
+[group('darwin')]
+build target=flakeTarget:
+  nix build .#darwinConfigurations.{{target}}.system
 
-# Update all the flake inputs
+# Reformat every Nix file in this flake.
 [group('nix')]
-up:
+fmt:
+  nix fmt
+
+# Update all inputs in flake.lock.
+[group('nix')]
+update-all:
   nix flake update
 
-# Update specific input
-# Usage: just upp nixpkgs
+# Update a single input in flake.lock.
 [group('nix')]
-upp input:
-  nix flake update {{input}}
+update-input name:
+  nix flake update {{name}}
 
-# Manually refresh nvfetcher-pinned AI agent skills (review git diff before switching)
+# Refresh pinned AI agent skills via nvfetcher (inspect diff before switching).
 [group('nix')]
 update-skills:
   nix develop -c nvfetcher -c pkgs/nvfetcher.toml -o pkgs/_sources
   git diff -- pkgs/_sources/generated.json
 
-# List all generations of the system profile
+# View system generation changelog.
 [group('nix')]
-history:
-  nix profile history --profile /nix/var/nix/profiles/system
+generations:
+  nix profile history --profile {{systemProfile}}
 
-# Open a nix shell with the flake
+# Open a Nix REPL with this flake's inputs preloaded.
 [group('nix')]
 repl:
-  nix repl -f flake:nixpkgs
+  nix repl --expr 'builtins.getFlake (toString ./.)'
 
-# remove all generations older than 7 days
-# on darwin, you may need to switch to root user to run this command
+# Remove old system generations and sweep dead store objects.
 [group('nix')]
-clean:
-  sudo nix profile wipe-history --profile /nix/var/nix/profiles/system  --older-than 7d
+prune-store:
+  sudo nix profile wipe-history --profile {{systemProfile}} --older-than={{gcRetention}}
+  sudo nix-collect-garbage --delete-older-than={{gcRetention}}
+  nix-collect-garbage --delete-older-than={{gcRetention}}
 
-# Garbage collect all unused nix store entries
+# List active GC auto-roots.
 [group('nix')]
-gc:
-  # garbage collect all unused nix store entries(system-wide)
-  sudo nix-collect-garbage --delete-older-than 7d
-  # garbage collect all unused nix store entries(for the user - home-manager)
-  # https://github.com/NixOS/nix/issues/8508
-  nix-collect-garbage --delete-older-than 7d
-
-[group('nix')]
-fmt:
-  # format the nix files in this repo
-  nix fmt
-
-# Show all the auto gc roots in the nix store
-[group('nix')]
-gcroot:
-  ls -al /nix/var/nix/gcroots/auto/
+roots:
+  ls -la /nix/var/nix/gcroots/auto/

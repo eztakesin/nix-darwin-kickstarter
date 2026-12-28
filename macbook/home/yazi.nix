@@ -2,13 +2,11 @@
   # terminal file manager
   programs.yazi = {
     enable = true;
-    enableBashIntegration = true;
-    enableFishIntegration = true;
-    enableZshIntegration = true;
+    inherit (import ./lib-shell-sync.nix) enableBashIntegration enableFishIntegration enableZshIntegration;
     settings = {
       manager = {
         show_hidden = true;
-        sort_dir_first = true;
+        "sort_dir_first" = true;
       };
       theme = {
         mgr = {
@@ -63,10 +61,10 @@
             bg = "#40a02b";
           };
 
-          border_symbol = "│";
+          "border_symbol" = "│";
           border_style = {fg = "#8c8fa1";};
 
-          syntect_theme = "~/.config/bat/themes/Catppuccin-latte.tmTheme";
+          "syntect_theme" = "~/.config/bat/themes/Catppuccin-latte.tmTheme";
         };
 
         tabs = {

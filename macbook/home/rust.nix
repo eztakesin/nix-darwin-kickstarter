@@ -41,38 +41,38 @@
       }
   );
 in {
-  home.packages = with pkgs; [
-    rustToolchain
+  home.packages =
+    [rustToolchain]
+    ++ (with pkgs; [
+      # ── cargo subcommands ──
+      # Manage dependencies from the command line (cargo add/rm/upgrade)
+      cargo-edit
+      # Display outdated dependencies
+      cargo-outdated
+      # Audit Cargo.lock against the RustSec advisory database
+      cargo-audit
+      # Lint for unused dependencies
+      cargo-machete
+      # Expand macros to see what they generate
+      cargo-expand
+      # Coverage reports (needs the llvm-tools extension above)
+      cargo-llvm-cov
 
-    # ── cargo subcommands ──
-    # Manage dependencies from the command line (cargo add/rm/upgrade)
-    cargo-edit
-    # Display outdated dependencies
-    cargo-outdated
-    # Audit Cargo.lock against the RustSec advisory database
-    cargo-audit
-    # Lint for unused dependencies
-    cargo-machete
-    # Expand macros to see what they generate
-    cargo-expand
-    # Coverage reports (needs the llvm-tools extension above)
-    cargo-llvm-cov
-
-    # ── cross-compilation: aarch64-darwin → x86_64-linux ──
-    # zig ships a C compiler with bundled libc headers for every target it
-    # knows, so it can act as the cross-linker that a darwin host otherwise
-    # lacks — no cross-gcc, no Linux builder VM. cargo-zigbuild is the thin
-    # cargo wrapper that points rustc's linker at it.
-    #
-    # Only viable because everything being cross-built links pure-Rust TLS
-    # (rustls); a crate that pulled in OpenSSL would still need a
-    # cross-compiled C library and this pair would not be enough.
-    #
-    #   cargo zigbuild --release -p feed \
-    #     --target x86_64-unknown-linux-musl
-    cargo-zigbuild
-    zig
-  ];
+      # ── cross-compilation: aarch64-darwin → x86_64-linux ──
+      # zig ships a C compiler with bundled libc headers for every target it
+      # knows, so it can act as the cross-linker that a darwin host otherwise
+      # lacks — no cross-gcc, no Linux builder VM. cargo-zigbuild is the thin
+      # cargo wrapper that points rustc's linker at it.
+      #
+      # Only viable because everything being cross-built links pure-Rust TLS
+      # (rustls); a crate that pulled in OpenSSL would still need a
+      # cross-compiled C library and this pair would not be enough.
+      #
+      #   cargo zigbuild --release -p feed \
+      #     --target x86_64-unknown-linux-musl
+      cargo-zigbuild
+      zig
+    ]);
 
   # Cargo's global config. Kept as a plain home.file rather than
   # oxalica's generated-CARGO_HOME-with-symlinks construction: that

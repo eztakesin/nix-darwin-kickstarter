@@ -2,7 +2,7 @@
   # modern vim
   programs.neovim = {
     enable = true;
-    defaultEditor = true;
+    "defaultEditor" = true;
     viAlias = true;
     vimAlias = true;
     # false: this would pull nixpkgs' default nodejs (24) into the closure

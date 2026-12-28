@@ -1,20 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd /Users/macbook/Workspace/nix-darwin-kickstarter
-
-echo "=== Step 0: git add new files ==="
-git add macbook/home/fish.nix macbook/home/kitty.nix macbook/home/bat.nix macbook/home/gh.nix \
-       macbook/home/default.nix macbook/dotfiles/ scripts/
-echo "done"
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null || cd "$(dirname "$0")/.." && pwd)"
+target="${FLAKE_TARGET:-cobalt-darwin}"
 
 echo "=== Step 1: nix flake check ==="
-cd macbook
-nix flake check 2>&1 | tail -10
-echo ""
+nix flake check "$repo_root/macbook" 2>&1 | tail -10
 
-echo "=== Step 2: darwin-rebuild build ==="
-darwin-rebuild build --flake .#macbook 2>&1 | tail -10
-echo ""
-
-echo "=== DONE ==="
+echo "=== Step 2: darwin build ($target) ==="
+nix build "$repo_root/macbook#darwinConfigurations.$target.system" 2>&1 | tail -10
+echo "DONE"

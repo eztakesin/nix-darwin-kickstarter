@@ -5,11 +5,8 @@
   programs.zellij = {
     enable = true;
 
-    # These AUTO-START zellij in every interactive shell (via
-    # `zellij setup --generate-auto-start`), not just completions.
-    enableBashIntegration = true;
-    enableFishIntegration = true;
-    enableZshIntegration = true;
+    # Enable interactive shell hooks alongside completions.
+    inherit (import ./lib-shell-sync.nix) enableBashIntegration enableFishIntegration enableZshIntegration;
 
     # tmux-parity notes (reference config used tmux):
     #   splits:      Ctrl-p then r / d      (vs tmux bind v / s)

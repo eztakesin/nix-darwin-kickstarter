@@ -1,14 +1,21 @@
-{
-  # GPG identities. Each entry corresponds to one YubiKey.
-  # Verify with: gpg --card-status (while that YubiKey is plugged in)
-  gpg = {
-    personal = {
-      fingerprint = "D16DB211ADB752E5EE2B083EA66908491A30509A";
-      name = "eztakesin";
-      email = "qwquq@proton.me";
-    };
+# Recursive merge of redistributable defaults (`./public.nix`) and optional local overrides
+# (`./private.nix`, git-ignored). Keeps arbitrary nested attribute overrides intact without pulling
+# in the NixOS module system.
+let
+  base = import ./public.nix;
+  overrides =
+    if builtins.pathExists ./private.nix
+    then import ./private.nix
+    else {};
 
-    # Any other identity of this machine is local and stays out of this public
-    # repository: see the include of git-local.inc in home/git.nix.
-  };
-}
+  merge = lhs: rhs:
+    lhs
+    // builtins.mapAttrs (
+      name: value:
+        if builtins.isAttrs value && builtins.isAttrs (lhs.${name} or null)
+        then merge lhs.${name} value
+        else value
+    )
+    rhs;
+in
+  merge base overrides

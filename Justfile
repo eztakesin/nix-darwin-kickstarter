@@ -1,60 +1,52 @@
-# just is a command runner, Justfile is very similar to Makefile, but simpler.
+# Command recipes for the Apple Silicon cobalt-darwin configuration.
 
-# TODO update hostname here!
-hostname := "macbook"
+flakeTarget := env("FLAKE_TARGET", "cobalt-darwin")
+systemProfile := "/nix/var/nix/profiles/system"
+gcRetention := "7d"
 
-# List all the just commands
+# Print available recipes.
+[private]
 default:
   @just --list
 
-############################################################################
-#
-#  nix related commands
-#
-############################################################################
+# Evaluate and build the selected darwinConfiguration without switching.
+[group('darwin')]
+build target=flakeTarget:
+  nix build ./macbook#darwinConfigurations.{{target}}.system
 
-# Update all the flake inputs
-[group('nix')]
-up:
-  nix flake update
-
-# Update specific input
-# Usage: just upp nixpkgs
-[group('nix')]
-upp input:
-  nix flake update {{input}}
-
-# List all generations of the system profile
-[group('nix')]
-history:
-  nix profile history --profile /nix/var/nix/profiles/system
-
-# Open a nix shell with the flake
-[group('nix')]
-repl:
-  nix repl -f flake:nixpkgs
-
-# remove all generations older than 7 days
-# on darwin, you may need to switch to root user to run this command
-[group('nix')]
-clean:
-  sudo nix profile wipe-history --profile /nix/var/nix/profiles/system  --older-than 7d
-
-# Garbage collect all unused nix store entries
-[group('nix')]
-gc:
-  # garbage collect all unused nix store entries(system-wide)
-  sudo nix-collect-garbage --delete-older-than 7d
-  # garbage collect all unused nix store entries(for the user - home-manager)
-  # https://github.com/NixOS/nix/issues/8508
-  nix-collect-garbage --delete-older-than 7d
-
+# Format all Nix expressions and verify clean style compliance.
 [group('nix')]
 fmt:
-  # format the nix files in this repo
-  nix fmt
+  nix fmt ./macbook
 
-# Show all the auto gc roots in the nix store
+# Refresh every flake lock entry in macbook/flake.lock.
 [group('nix')]
-gcroot:
-  ls -al /nix/var/nix/gcroots/auto/
+update-all:
+  nix flake update --flake ./macbook
+
+# Update one named flake input inside macbook/flake.lock.
+[group('nix')]
+update-input name:
+  nix flake update {{name}} --flake ./macbook
+
+# Inspect generational history for the active darwin system profile.
+[group('nix')]
+generations:
+  nix profile history --profile {{systemProfile}}
+
+# Launch an interactive Nix REPL preloaded with the locked nixpkgs tree.
+[group('nix')]
+repl:
+  nix repl --expr 'builtins.getFlake ("path:" + toString ./macbook)'
+
+# Prune system generations older than one week and reclaim unreferenced store paths.
+[group('nix')]
+prune-store:
+  sudo nix profile wipe-history --profile {{systemProfile}} --older-than={{gcRetention}}
+  sudo nix-collect-garbage --delete-older-than={{gcRetention}}
+  nix-collect-garbage --delete-older-than={{gcRetention}}
+
+# List automatic garbage-collector roots linked into the store.
+[group('nix')]
+roots:
+  ls -la /nix/var/nix/gcroots/auto/

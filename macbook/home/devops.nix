@@ -17,19 +17,12 @@ in {
   #   - sops / age / age-plugin-* -> modules/apps.nix & home/sops.nix
   #   - jq                        -> home/jq.nix
   #   - rust + zig cross-compile  -> home/rust.nix
-  home.packages = with pkgs; [
-    # Open-source Terraform-compatible IaC engine (`tofu`) for unified
-    # Azure + Cloudflare resource orchestration.
-    opentofu
-    # Static linter for OpenTofu / Terraform HCL files.
-    tflint
-    # Official HCL language server for Neovim / VS Code editing.
-    terraform-ls
-    # Cloudflare CLI for Workers, Durable Objects, R2, and D1 workflows.
-    wrangler
-    # Static analysis for Bash/POSIX scripts (also backs the VS Code
-    # `timonwong.shellcheck` extension declared in home/core.nix).
-    shellcheck
+  home.packages = builtins.map (p: pkgs.${p}) [
+    "opentofu"
+    "tflint"
+    "terraform-ls"
+    "wrangler"
+    "shellcheck"
   ];
 
   home.sessionVariables = {

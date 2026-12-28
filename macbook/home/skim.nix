@@ -5,8 +5,6 @@
   # it owns the Ctrl-R/Ctrl-T keybindings and fish.nix aliases fzf to sk.
   programs.skim = {
     enable = true;
-    enableBashIntegration = true;
-    enableFishIntegration = true;
-    enableZshIntegration = true;
+    inherit (import ./lib-shell-sync.nix) enableBashIntegration enableFishIntegration enableZshIntegration;
   };
 }

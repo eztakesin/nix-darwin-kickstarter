@@ -1,31 +1,30 @@
-# Nix Darwin Kickstarter
+# Cobalt for Apple Silicon (`nix-darwin-kickstarter`)
 
-A beginner-friendly nix-darwin + home-manager + flakes startup configuration.
+Declarative, reproducible macOS workstation configuration for Apple Silicon (`aarch64-darwin`) Macs built on `nix-darwin`, `home-manager`, and Nix flakes.
 
-The primary objective of this repository is to assist beginners in comprehending the fundamental setup of nix-darwin, enabling them to swiftly initiate their own nix-darwin configuration.
+## Separation of Public and Personal Data (`M2` Split)
 
-A modified template versions is available:
+All tracked files stay strictly redistributable (`features.distributable = true`):
 
-- [macbook](./macbook): An extensive demo featuring a plethora of configurations that can serve as a reference for your setup. However, exercise caution, as it may **OVERWRITE** your system configuration. **DO NOT** deploy it directly to your system.
+- [`macbook/my/public.nix`](macbook/my/public.nix) defines clean, neutral defaults (`hostName = "cobalt-darwin"`, `username = "operator"`, UTC timezone, FOSS/redistributable software only, zero telemetry).
+- [`macbook/my/example.private.nix`](macbook/my/example.private.nix) documents how to create a git-ignored `macbook/my/private.nix` for your own hostname, account, GPG key fingerprint, YubiKey PIV age recipients, and opt-in proprietary tools (`features.distributable = false`).
+- `cobalt-darwin-dist` evaluates directly from `my/public.nix` and deliberately ignores any local `my/private.nix`.
 
-## Why nix-darwin
-
-Nix-darwin facilitates the management of your macOS system configuration and dotfiles in a declarative manner.
-You can effortlessly revert to any previous configuration, making it a robust tool for system customization.
-Sharing configurations becomes seamless, and managing multiple macOS hosts is a breeze with nix-darwin.
-
-## Usage
+## Flake Targets (Apple Silicon `aarch64-darwin` Only)
 
 ```sh
-nix build .#darwinConfigurations.macbook.system
-sudo ./result/sw/bin/darwin-rebuild switch --flake .#macbook
+# Redistributable baseline (public defaults only)
+nix build ./macbook#darwinConfigurations.cobalt-darwin-dist.system
+sudo ./result/sw/bin/darwin-rebuild switch --flake ./macbook#cobalt-darwin-dist
+
+# Local host target (merges macbook/my/private.nix when present)
+nix build ./macbook#darwinConfigurations.cobalt-darwin.system
+sudo ./result/sw/bin/darwin-rebuild switch --flake ./macbook#cobalt-darwin
 ```
 
-## Showcases
+## Security & Integrity Architecture
 
-## References
-
-- [nix-darwin-kickstarter](https://github.com/ryan4yin/nix-darwin-kickstarter)
-- [LnL7/nix-darwin](https://github.com/LnL7/nix-darwin)
-- [macos-defaults](https://github.com/yannbertrand/macos-defaults)
-- [ryan4yin/nix-config/modules/darwin](https://github.com/ryan4yin/nix-config/tree/main/modules/darwin)
+- **Nix Daemon & Supply Chain** (`macbook/modules/darwin/daemon.nix`): pinned flake inputs, signature enforcement (`require-sigs = true`), automated weekly GC, and Apple Silicon Linux builder support.
+- **Perimeter & Privacy Controls** (`macbook/modules/darwin/perimeter.nix`): Touch ID `sudo`, declarative macOS Application Firewall (`blockAllIncoming`, stealth mode), quarantine enforcement, disabled personalized ad tracking and Siri telemetry, plus on-demand `tcc-reset-all`.
+- **Application Integrity & npm Hardening** (`macbook/modules/darwin/app-integrity.nix`): root-owned `/Applications/Nix Apps/`, login `verify-ide-integrity` parity + Team ID signature verification, and GUI `launchctl` environment hardening (`NPM_CONFIG_IGNORE_SCRIPTS=true`, `NPM_CONFIG_MIN_RELEASE_AGE=7`).
+- **Rollback Helper**: run `bash scripts/rollback-darwin-hardening.sh --help` to review or revert LaunchAgent hardening or switch back to a previous system generation.

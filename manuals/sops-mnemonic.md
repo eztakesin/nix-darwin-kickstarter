@@ -102,7 +102,7 @@ mkdir -p ~/secrets && cd ~/secrets
 ```yaml
 keys:
   # 日常:YubiKey PIV age 身份(插卡 + PIN + touch)
-  - &macbook-yk age1yubikey1把你的填这里
+  - &primary-yk age1yubikey1把你的填这里
   # 灾难恢复:纸面备份钥(私钥只存在纸上)
   - &paper age1把你的填这里
 
@@ -110,7 +110,7 @@ creation_rules:
   - path_regex: .*\.yaml$
     key_groups:
       - age:
-          - *macbook-yk
+          - *primary-yk
           - *paper
 ```
 

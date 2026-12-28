@@ -1,6 +1,6 @@
-;;; init --- Init file of emacs
+;;; init --- Emacs initialization entrypoint
 ;;; Commentary:
-"The shiohara init file of emacs and exwm."
+;;; Minimal standalone bootstrap for nix-darwin emacs overlay packages.
 ;;; Code:
 
 (package-initialize)

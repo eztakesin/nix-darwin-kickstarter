@@ -1,9 +1,8 @@
-{...}: {
-  # TODO: Monitor of resources
+{config, ...}: {
   programs.btop = {
     enable = true;
     settings = {
-      color_theme = "/Users/macbook/.config/btop/themes/catppuccin_latte.theme";
+      color_theme = "${config.home.homeDirectory}/.config/btop/themes/catppuccin_latte.theme";
       rounded_corners = true;
       graph_symbol = "braille";
       graph_symbol_cpu = "braille";
