@@ -87,7 +87,7 @@
         git_dirty = {foreground = "#F38BA8";};
       };
 
-      "security_context" = {
+      security_context = {
         colon = {foreground = "#7F849C";};
         user = {foreground = "#BAC2DE";};
         role = {foreground = "#CBA6F7";};

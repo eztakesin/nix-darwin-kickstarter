@@ -4,49 +4,53 @@
   lib,
   my,
   ...
-}: {
+}: let
+  # Empty in the public defaults (my/public.nix); a machine sets it in my/private.nix.
+  fingerprint = ((my.gpg or {}).personal or {}).fingerprint or "";
+  hasKey = fingerprint != "";
+in {
   programs.gpg = {
     enable = true;
 
     # ~/.gnupg/gpg.conf — hardened defaults from drduh/YubiKey-Guide,
     # with deviations annotated below.
-    settings = {
-      # Identity
-      default-key = my.gpg.personal.fingerprint;
+    settings =
+      # Identity (only when this machine names a key; an empty `default-key` line is an error to gpg)
+      lib.optionalAttrs hasKey {default-key = fingerprint;}
+      // {
+        # Algorithm preferences
+        personal-cipher-preferences = "AES256 AES192 AES";
+        personal-digest-preferences = "SHA512 SHA384 SHA256";
+        personal-compress-preferences = "ZLIB BZIP2 ZIP Uncompressed";
+        default-preference-list = "SHA512 SHA384 SHA256 AES256 AES192 AES ZLIB BZIP2 ZIP Uncompressed";
+        cert-digest-algo = "SHA512";
+        s2k-digest-algo = "SHA512";
+        s2k-cipher-algo = "AES256";
 
-      # Algorithm preferences
-      personal-cipher-preferences = "AES256 AES192 AES";
-      personal-digest-preferences = "SHA512 SHA384 SHA256";
-      personal-compress-preferences = "ZLIB BZIP2 ZIP Uncompressed";
-      default-preference-list = "SHA512 SHA384 SHA256 AES256 AES192 AES ZLIB BZIP2 ZIP Uncompressed";
-      cert-digest-algo = "SHA512";
-      s2k-digest-algo = "SHA512";
-      s2k-cipher-algo = "AES256";
+        # Output / display
+        charset = "utf-8";
+        no-comments = true;
+        no-emit-version = true;
+        no-greeting = true;
+        keyid-format = "0xlong";
+        list-options = "show-uid-validity";
+        verify-options = "show-uid-validity";
+        with-fingerprint = true;
+        armor = true;
 
-      # Output / display
-      charset = "utf-8";
-      no-comments = true;
-      no-emit-version = true;
-      no-greeting = true;
-      keyid-format = "0xlong";
-      list-options = "show-uid-validity";
-      verify-options = "show-uid-validity";
-      with-fingerprint = true;
-      armor = true;
+        # Security
+        require-cross-certification = true;
+        no-symkey-cache = true;
+        use-agent = true;
+        # require-secmem — drduh enables this. Omitted: gpg on macOS often
+        # cannot mlock and would then refuse to run.
+        # throw-keyids — drduh enables this for recipient anonymity. Omitted
+        # because it breaks Mailvelope and forces every key to be tried for
+        # every decrypt. Re-enable if your threat model needs it.
 
-      # Security
-      require-cross-certification = true;
-      no-symkey-cache = true;
-      use-agent = true;
-      # require-secmem — drduh enables this. Omitted: gpg on macOS often
-      # cannot mlock and would then refuse to run.
-      # throw-keyids — drduh enables this for recipient anonymity. Omitted
-      # because it breaks Mailvelope and forces every key to be tried for
-      # every decrypt. Re-enable if your threat model needs it.
-
-      # Keyserver
-      keyserver = "hkps://keys.openpgp.org";
-    };
+        # Keyserver
+        keyserver = "hkps://keys.openpgp.org";
+      };
 
     # ~/.gnupg/scdaemon.conf — talks to the smartcard.
     scdaemonSettings = {
@@ -91,7 +95,7 @@
     pinentry-program ${pkgs.pinentry_mac}/Applications/pinentry-mac.app/Contents/MacOS/pinentry-mac
   '';
 
-  # `pinentry_mac` moved to `environment.systemPackages` (modules/apps.nix) so
+  # `pinentry_mac` moved to `environment.systemPackages` (modules/darwin/app-integrity.nix) so
   # `/Applications/Nix Apps/pinentry-mac.app` is root-owned and read-only (Layer 2);
   # `gpg-agent.conf` above references the immutable `/nix/store` binary directly.
 
@@ -125,7 +129,7 @@
         end
         set -l out "$in".(date +%s).enc
         set -l second --hidden-recipient=(git config --file ~/Workspace/.gitconfig user.signingKey 2>/dev/null)
-        gpg --encrypt --armor --output $out $second -r ${my.gpg.personal.fingerprint} -- $in
+        gpg --encrypt --armor --output $out $second -r ${fingerprint} -- $in
         and echo "$in -> $out"
       '';
     };

@@ -20,6 +20,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Official Rust dist binaries repackaged as coherent toolchains
+    # (nightly channel, per-component extensions). See home/rust.nix.
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -59,8 +61,16 @@
       darwin-emacs.overlays.emacs
       darwin-emacs-packages.overlays.package
       (import ./overlays/emacs.nix)
+      # Provides pkgs.rust-bin.* — consumed by home/rust.nix.
       inputs.rust-overlay.overlays.default
-      # qBittorrent 5.2.4 uses deprecated Q_OS_MAC flagged by Qt 6.12 `-pedantic-errors`
+      # qbittorrent-enhanced on darwin: Qt 6.12 (nixpkgs 67c8881f, 2026-10-08)
+      # marks Q_OS_MAC deprecated, and qBittorrent's -pedantic-errors build
+      # turns the two remaining `#ifdef Q_OS_MAC` (log/loglistview.cpp,
+      # optionsdialog.cpp; macOS-only code) into hard errors, so Hydra has no
+      # darwin build. Mirrors upstream qBittorrent 6164ed1178 ("Replace
+      # deprecated Q_OS_MAC macro"), which is on master only — not in 5.2.4
+      # nor in Enhanced 5.2.4.10. DROP once the pin's clean
+      # qbittorrent-enhanced is cached again.
       (final: prev: {
         qbittorrent-enhanced = prev.qbittorrent-enhanced.overrideAttrs (old: {
           postPatch =
@@ -71,7 +81,13 @@
             '';
         });
       })
-      # joshuto 0.9.9 requires libgit2 < 1.8.0 while nixpkgs ships 1.9.x
+      # joshuto 0.9.9: cargoSetupHook now globally exports LIBGIT2_NO_VENDOR=1
+      # and LIBZ_SYS_STATIC=0, but joshuto locks libgit2-sys 0.16.2+1.7.2
+      # (requiring libgit2 >= 1.7.2, < 1.8.0) while nixpkgs ships libgit2 1.9.7,
+      # and nixpkgs' joshuto package wasn't updated (same pattern as nixpkgs'
+      # amp/yek/klipper-estimator). Override LIBGIT2_NO_VENDOR=0 in preBuild to
+      # build the vendored libgit2 1.7.2 copy, and provide pkg-config + zlib for
+      # libz-sys. DROP once nixpkgs fixes joshuto and Hydra caches it again.
       (final: prev: {
         joshuto = prev.joshuto.overrideAttrs (old: {
           nativeBuildInputs = (old.nativeBuildInputs or []) ++ [final.pkg-config];
@@ -92,7 +108,7 @@
         then rawLicense
         else [rawLicense];
     in
-      builtins.all (l: l.redistributable or true) licenses;
+      builtins.all (l: (l.free or true) || (l.redistributable or false)) licenses;
 
     mkPkgs = distributable:
       import nixpkgs {
@@ -107,6 +123,7 @@
           }
           else {
             allowUnfree = true;
+            # Required by androidenv (Android SDK/emulator in home/core.nix).
             android_sdk.accept_license = true;
           };
       };
@@ -114,6 +131,9 @@
     mkDarwin = {myBase}: let
       distributable = (myBase.features or {}).distributable or true;
       pkgsSet = mkPkgs distributable;
+      # NOTE: must use the OVERLAID pkgs, not nixpkgs.legacyPackages —
+      # custom packages that wrap or depend on overlay-fixed packages
+      # would otherwise resolve to the broken/uncached plain-unstable variants.
       customPkgs = import ./pkgs {
         inherit lib inputs;
         pkgs = pkgsSet;
@@ -138,6 +158,10 @@
         system = targetArch;
         specialArgs = moduleArgs;
         modules = [
+          # Generation label: `darwin-rebuild --list-generations` shows
+          # "<date>.<commit>" instead of bare numbers, so rollback targets are
+          # identifiable. Falls back to "dirty" silently — this tree is often
+          # dirty mid-iteration, and a lib.warn here would spam every eval.
           {
             system.configurationRevision = self.rev or null;
             system.darwinLabel =

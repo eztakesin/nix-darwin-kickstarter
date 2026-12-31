@@ -41,7 +41,14 @@
       ./yt-dlp.nix
       ./zellij.nix
       ./zoxide.nix
+      # emacs: intentionally not enabled — see overlays/emacs.nix and the
+      # emacs-config flake input. (was: programs.emacs.package = pkgs.emacs-overlays)
     ]
+    # trading.nix: the repo carries only a do-nothing stub; the real
+    # machine-local content lives in the working tree behind
+    # `git update-index --skip-worktree`. Flake dirty-builds copy the
+    # WORKING-TREE content of tracked files, so local builds get the real
+    # module while clones only ever see (and import) the empty stub.
     # Machine-local trading daemons stay behind `skip-worktree` and are only imported when
     # explicitly opted in via git-ignored `macbook/my/private.nix` (`features.enableTrading = true`).
     ++ lib.optional (builtins.pathExists ./trading.nix && ((my.features or {}).enableTrading or false)) ./trading.nix;
@@ -51,6 +58,10 @@
     homeDirectory = "/Users/${my.user.username}";
 
     file = {
+      # aria2 config itself is managed by programs.aria2 (home/aria2.nix,
+      # written to ~/.config/aria2/aria2.conf). Only the tracker updater
+      # lives in ~/.aria2/ next to aria2's state files; it refreshes the
+      # bt-tracker list of the running daemon via RPC.
       ".aria2/trackers-list-aria2.sh" = {
         source = ../dotfiles/aria2/trackers-list-aria2.sh;
         executable = true;

@@ -1,10 +1,26 @@
 # Third-Party Notices
 
-This repository contains configuration modules, hardening helpers, and tooling licensed under the MIT License (`Copyright (c) 2025-2026 eztakesin`). Every tracked source file at the current `HEAD` has been authored or rewritten from scratch with zero shared non-boilerplate lines from historical upstream commits.
+The configuration in this repository is licensed under the MIT License; see [`LICENSE`](LICENSE).
 
-## Historical Repository Provenance (MIT)
+## The template this repository started from (MIT)
 
-Early commits in the repository's git history were forked from `ryan4yin/nix-darwin-kickstarter`. While all original template files have been removed and replaced, the original upstream copyright notice is retained below to honour the MIT License across the full git history:
+The first commit (`3cf66aa`, 2025-09-11) was made from the `minimal` and `rich-demo` examples of
+[`ryan4yin/nix-darwin-kickstarter`](https://github.com/ryan4yin/nix-darwin-kickstarter). The licence
+below applies to the template text in every commit from that first commit up to and including
+`aa6facd` (2026-12-27); those commits stay in the git history unchanged.
+
+In `f4567e6` (2026-12-28) the template's files were removed (`modules/apps.nix`,
+`modules/host-users.nix`, `modules/nix-core.nix`, `modules/system.nix`, its README and Justfiles)
+and the configuration was reorganised into the modules under `macbook/modules/darwin/`.
+
+What the present tree still has in common with the template is a small set of single settings:
+option assignments such as `auto-optimise-store = false;`, whose text is fixed by the name of the
+option and its value. They are not hidden. `scripts/check-upstream-lines.py` lists each of them in
+`SETTING_LINES` (the entries marked `template`), compares every line of the tree with the first
+commit after undoing differences in quoting and string splitting, and fails if any other line of
+the first commit comes back. Run it to see the current count.
+
+The template's notice, in full, for the history and for those settings:
 
 ```text
 MIT License

@@ -48,9 +48,9 @@ in {
 
       settings =
         {
-          "add_newline" = false;
+          add_newline = false;
           scan_timeout = 10;
-          "command_timeout" = 1000;
+          command_timeout = 1000;
           format = lib.concatStrings [
             "$directory"
             "$git_branch"
@@ -65,42 +65,42 @@ in {
           character = let
             modeArrow = color: "[<](${color})";
           in {
-            "success_symbol" = "[>](white)";
-            "error_symbol" = "[>](red)";
-            "vicmd_symbol" = modeArrow "green";
-            "vimcmd_replace_one_symbol" = modeArrow "bold purple";
-            "vimcmd_replace_symbol" = modeArrow "bold purple";
-            "vimcmd_visual_symbol" = modeArrow "bold yellow";
+            success_symbol = "[>](white)";
+            error_symbol = "[>](red)";
+            vicmd_symbol = modeArrow "green";
+            vimcmd_replace_one_symbol = modeArrow "bold purple";
+            vimcmd_replace_symbol = modeArrow "bold purple";
+            vimcmd_visual_symbol = modeArrow "bold yellow";
           };
 
           cmd_duration = {
-            format = "[" + "$duration]($style)";
+            format = "[$duration]($style)";
             style = "yellow";
           };
 
           directory = {
             read_only = " 󰌾";
-            "truncation_length" = 5;
-            format = "[" + "$path]($style) ";
+            truncation_length = 5;
+            format = "[$path]($style) ";
             style = "blue";
           };
 
           git_branch = {
             symbol = " ";
-            format = "[" + "$branch]($style) ";
+            format = "[$branch]($style) ";
             style = "#f1c4cd";
           };
 
           git_commit = {
-            format = "[" + "$hash]($style) ";
+            format = "[$hash]($style) ";
             style = "#c8adc4";
-            "only_detached" = false;
-            "tag_disabled" = true;
+            only_detached = false;
+            tag_disabled = true;
           };
 
           git_state = {
-            format = "([" + "$state( $progress_current/$progress_total)]($style)) ";
-            style = "bright-" + "black";
+            format = "([$state( $progress_current/$progress_total)]($style)) ";
+            style = "bright-black";
           };
 
           git_status = {
@@ -120,15 +120,15 @@ in {
 
           nix_shell = {
             symbol = " ";
-            format = "[" + "$symbol$state( ($name))]($style) ";
+            format = "[$symbol$state( ($name))]($style) ";
           };
 
           time = {
             disabled = false;
-            format = "$time" + "($style) ";
+            format = "$time($style) ";
             time_format = "%T";
-            style = "bold " + "yellow";
-            "utc_time_offset" = "-5";
+            style = "bold yellow";
+            utc_time_offset = "-5";
           };
 
           hostname = {

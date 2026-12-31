@@ -6,7 +6,7 @@
   programs.kitty = {
     enable = true;
     # Layer 2 hardening: kitty.app is installed via `environment.systemPackages`
-    # (modules/apps.nix) into root-owned, read-only `/Applications/Nix Apps/kitty.app`.
+    # (modules/darwin/app-integrity.nix) into root-owned, read-only `/Applications/Nix Apps/kitty.app`.
     package = null;
 
     font = {

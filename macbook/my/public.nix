@@ -22,6 +22,9 @@
   sops = {
     recipients = [];
   };
+  ssh = {
+    hosts = {};
+  };
   features = {
     distributable = true;
     enableTrading = false;

@@ -12,10 +12,19 @@
   networking = {
     hostName = hostname;
     computerName = hostname;
+    # NOTE: smb.NetBIOSName is removed because macOS SIP blocks writes to
+    # /Library/Preferences/SystemConfiguration/com.apple.smb.server
+    # Set NetBIOS name manually via: System Settings > General > Sharing
+
+    # Declarative macOS Application Firewall (ALF).
+    # Re-enforced on every `darwin-rebuild switch`, preventing social-engineering
+    # "toggle firewall off" drift from persisting across rebuilds.
+    # Loopback traffic (e.g. aria2 RPC, local proxies) is unaffected.
     applicationFirewall = {
       enable = true;
       blockAllIncoming = true;
       enableStealthMode = true;
+      # Defense-in-depth if blockAllIncoming is ever toggled off temporarily.
       allowSigned = false;
       allowSignedApp = false;
     };
@@ -23,6 +32,9 @@
 
   system = {
     primaryUser = username;
+    # Disable macOS Analytics & CrashReporter submission to Apple and app developers
+    # (matches Privacy & Security -> Analytics & Improvements -> Share Mac Analytics /
+    # Share with app developers = OFF).
     activationScripts.postActivation.text = lib.mkAfter ''
       /usr/bin/defaults write "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory" AutoSubmit -bool false
       /usr/bin/defaults write "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory" ThirdPartyDataSubmit -bool false
@@ -33,15 +45,17 @@
         SHOWFULLNAME = true;
       };
       CustomUserPreferences."com.apple.AdLib" = {
-        "allowApplePersonalizedAdvertising" = false;
+        allowApplePersonalizedAdvertising = false;
         allowIdentifierForAdvertising = false;
       };
       CustomUserPreferences."com.apple.assistant.support" = {
+        # 2 = Opted Out ("Improve Siri & Dictation" = OFF)
         "Siri Data Sharing Opt-In Status" = 2;
       };
       CustomUserPreferences."com.apple.ImageCapture" = {
         disableHotPlug = true;
       };
+      # Always enforce Gatekeeper quarantine prompts for downloaded files
       CustomUserPreferences."com.apple.LaunchServices".LSQuarantine = true;
       CustomUserPreferences."com.apple.screensaver" = {
         askForPassword = 1;
@@ -50,16 +64,23 @@
     };
   };
 
+  # Deliberately do NOT add `username` to `nix.settings.trusted-users`:
+  # trusted-users is root-equivalent via nix-daemon (see modules/darwin/daemon.nix).
   users.users.${username} = {
-    "home" = "/Users/${username}";
+    home = "/Users/${username}";
     description = my.user.fullName or username;
   };
 
   time.timeZone = my.user.timeZone or "UTC";
 
-  security.pam.services.sudo_local."touchIdAuth" = true;
+  security.pam.services.sudo_local.touchIdAuth = true;
 
   # Export npm/pnpm supply-chain protections to Finder/Dock/GUI child processes via launchd.
+  # Layer 1 GUI environment enforcement: macOS GUI apps launched via Finder/Dock/
+  # Spotlight do not read fish `home.sessionVariables`. Exporting `NPM_CONFIG_*`
+  # into the user's launchd environment ensures GUI/IDE subprocesses inherit
+  # `NPM_CONFIG_IGNORE_SCRIPTS=true`, which overrides any malicious project `.npmrc`
+  # (npm precedence: CLI flags > ENV vars > project .npmrc > user ~/.npmrc).
   launchd.user.agents.npm-hardening-env = {
     serviceConfig = {
       Label = "org.nix-darwin.npm-hardening-env";
@@ -72,8 +93,29 @@
     };
   };
 
-  # On-demand Privacy/TCC cleanup utility (does not execute automatically during activation
-  # so active calls, backups, and Downloads remain uninterrupted).
+  # On-demand TCC privacy reset command (`tcc-reset-all`).
+  #
+  # Deliberately NOT executed inside `system.activationScripts.postActivation`:
+  # wiping TCC grants on every `darwin-rebuild switch` interrupts active call
+  # cameras/screen sharing, keyboard utilities, and background downloads (e.g.
+  # aria2 writing to Downloads), and induces click-through "Allow" fatigue.
+  #
+  # IMPORTANT LIMITATION: resetting TCC only clears existing grants; once you
+  # re-approve an IDE or terminal, child processes it spawns inherit that grant.
+  # The primary boundary is NEVER granting Desktop, Documents, Downloads, or
+  # Full Disk Access to IDEs or terminals in the first place.
+  #
+  # Verified against macOS 27 `tccd` service names (`kTCCService*`).
+  # Deliberately EXCLUDED:
+  # - `SystemPolicyAppBundles` (App Management): omitted per user preference.
+  # - `Photos` / `PhotosAdd` (Bluesky Limited Access) & `FocusStatus` (Messages):
+  #   macOS SIP prevents scripts from re-granting specific apps; reset manually
+  #   only if you intend to wipe Bluesky/Messages too.
+  # - Local Network: managed by `nehelper` under SIP, not `tccutil`.
+  #
+  # Usage:
+  #   tcc-reset-all        -> resets the 17 user-scoped TCC services
+  #   sudo tcc-reset-all   -> resets all 17 user-scoped + 10 system-scoped services
   environment.systemPackages = [
     (pkgs.writeShellScriptBin "tcc-reset-all" ''
       set -u

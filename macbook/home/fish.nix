@@ -1,8 +1,21 @@
 {
   pkgs,
   lib,
+  my,
   ...
-}: {
+}: let
+  # Only on a machine that opts in (my/private.nix: features.enableTrading). The public defaults
+  # carry no reference to the owner's other projects.
+  tradingPath = lib.optionalString ((my.features or {}).enableTrading or false) ''
+    # Trading workspace binaries (hlguard / bot / panel / feed / news).
+    # Deliberately NOT `cargo install`ed: these are rebuilt constantly and
+    # a stale installed copy silently doing the old thing is exactly the
+    # failure mode this project cannot afford (a `hlguard` that predates a
+    # stop-loss fix would report coverage that no longer matches reality).
+    # Pointing at the build output means "what you run is what you built".
+    fish_add_path -g $HOME/Workspace/trading-workspace/target/release
+  '';
+in {
   programs.fish = {
     enable = true;
 
@@ -56,14 +69,7 @@
       # 3. User tools (highest priority)
       fish_add_path -g $HOME/.cargo/bin
       fish_add_path -g $HOME/.local/bin
-      # Trading workspace binaries (hlguard / bot / panel / feed / news).
-      # Deliberately NOT `cargo install`ed: these are rebuilt constantly and
-      # a stale installed copy silently doing the old thing is exactly the
-      # failure mode this project cannot afford (a `hlguard` that predates a
-      # stop-loss fix would report coverage that no longer matches reality).
-      # Pointing at the build output means "what you run is what you built".
-      fish_add_path -g $HOME/Workspace/trading-workspace/target/release
-
+      ${tradingPath}
       # ── kitty shell integration ──
       function mark_prompt_start --on-event fish_prompt
           echo -en "\e]133;A\e\\"

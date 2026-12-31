@@ -12,12 +12,13 @@
   self =
     mapAttrs' (file: _: rec {
       name = lib.removeSuffix ".nix" file;
-      value = pkgs.newScope (self
-        // {
-          inherit inputs sources;
-          source = sources.${name} or null;
-        })
-      ./${file} {};
+      value =
+        pkgs.newScope (self
+          // {
+            inherit inputs sources;
+            source = sources.${name} or null;
+          })
+        ./${file} {};
     })
     entries;
 in

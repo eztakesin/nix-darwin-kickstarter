@@ -138,6 +138,8 @@
       # Agentic coding CLI tools (proprietary; enabled only when distributable = false)
       claude-code
       cursor-cli
+      # Cursor IDE itself is managed below via `programs.cursor` so its
+      # security settings stay declaratively enforced alongside VS Code.
     ]
     ++ [
       # Parser generator tool and an incremental parsing library
@@ -147,6 +149,8 @@
       azure-cli
       google-cloud-sdk
       opencode
+      # `opencode-desktop` moved to `environment.systemPackages` (modules/darwin/app-integrity.nix)
+      # so `/Applications/Nix Apps/OpenCode.app` is root-owned and read-only (Layer 2).
 
       # Use your ProtonMail account with your local e-mail client
       protonmail-bridge
@@ -291,6 +295,9 @@ in {
     // {
       # Layer 1 JS/npm hardening: disable npm/pnpm install lifecycle scripts and enforce a 7-day
       # package quarantine via environment variables (take precedence over project `.npmrc`).
+      # Also exported to macOS GUI apps via `launchd.user.agents.npm-hardening-env`
+      # in `modules/darwin/perimeter.nix`. Note: does NOT restrict `npx`, `npm run`, or direct
+      # `node` execution. Override only for trusted packages with `--ignore-scripts=false`.
       NPM_CONFIG_IGNORE_SCRIPTS = "true";
       NPM_CONFIG_MIN_RELEASE_AGE = "7";
       NPM_CONFIG_AUDIT = "true";
@@ -312,7 +319,18 @@ in {
       myPython # Compiler & interpreters
       # coursera-dl
       nix-prefetch
+      # Removed standalone `deno` from host toolchain (Layer 1 hardening):
+      # no workspace project uses deno.json; run in a disposable VM or `nix develop`.
+      # deno
+      # Julia — julia-bin repacks the official arm64 binaries (no local
+      # compile; Pkg works normally, packages live in ~/.julia).
+      # Replaces the `julia` brew.
       julia-bin
+      # All Nix GUI .app bundles (easylpac, xournalpp-app, iina, inkscape,
+      # rayburst, mpv, protonmail-desktop, qbittorrent-enhanced, thunderbird,
+      # wireshark, xournalpp, zoom-us) moved to `environment.systemPackages`
+      # in `modules/darwin/app-integrity.nix` so they deploy root-owned and read-only under
+      # `/Applications/Nix Apps/` (Layer 2 hardening).
     ]
     ++ lib.optionals (!isDistributable) [androidSdk]
     ++ lspPackages
@@ -321,7 +339,7 @@ in {
   # Manage VS Code settings and extensions declaratively via Home Manager.
   # Layer 2 hardening:
   # - `package = null`: Visual Studio Code.app is installed via
-  #   `environment.systemPackages` (modules/apps.nix) into root-owned, read-only
+  #   `environment.systemPackages` (modules/darwin/app-integrity.nix) into root-owned, read-only
   #   `/Applications/Nix Apps/Visual Studio Code.app` so same-user malware cannot
   #   inject into `@vscode/deviceid/dist/index.js` (CCCS TA25-0064).
   # - `mutableExtensionsDir = false`: `~/.vscode/extensions` becomes a read-only
@@ -660,6 +678,10 @@ in {
   };
 
   # Manage Cursor settings declaratively via Home Manager (only when distributable = false).
+  # Layer 2 hardening: `package = null` because `code-cursor` is installed via
+  # `environment.systemPackages` (modules/darwin/app-integrity.nix) into root-owned, read-only
+  # `/Applications/Nix Apps/Cursor.app`, preventing `@vscode/deviceid/dist/index.js`
+  # injection while keeping Cursor's built-in extension dir functional.
   programs.cursor = {
     enable = !isDistributable;
     package = null;

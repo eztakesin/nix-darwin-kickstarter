@@ -8,10 +8,16 @@ gcRetention := "7d"
 default:
   @just --list
 
-# Build the selected darwinConfiguration without switching.
+# Build the selected darwinConfiguration without switching. `path:` on purpose: a plain `.` is a
+# git flake and would not see the git-ignored my/private.nix.
 [group('darwin')]
 build target=flakeTarget:
-  nix build .#darwinConfigurations.{{target}}.system
+  nix build "path:$PWD#darwinConfigurations.{{target}}.system"
+
+# Build without switching and report what a switch would change (agents, daemons, nix.conf, packages).
+[group('darwin')]
+preflight *args:
+  fish ../scripts/preflight-rebuild.fish {{args}}
 
 # Reformat every Nix file in this flake.
 [group('nix')]
